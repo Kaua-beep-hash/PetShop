@@ -1,0 +1,35 @@
+@host = http://localhost:8080
+
+### 1) Cadastrar usuário (o primeiro vira Admin)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "name": "Admin", "email": "admin@petshop.com", "password": "Senha@123" }
+
+### 2) Login
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@petshop.com", "password": "Senha@123" }
+
+### 3) Criar tutor
+@token = {{login.response.body.token}}
+# @name tutor
+POST {{host}}/api/tutors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Maria Souza", "phone": "61999990000", "email": "maria@mail.com" }
+
+### 4) Criar pet
+# @name pet
+POST {{host}}/api/pets
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Thor", "species": "Dog", "breed": "Labrador", "tutorId": "{{tutor.response.body.id}}" }
+
+### 5) Listar serviços (pegue um id)
+GET {{host}}/api/services
+Authorization: Bearer {{token}}

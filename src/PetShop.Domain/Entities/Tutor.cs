@@ -1,0 +1,9 @@
+namespace PetShop.Domain.Entities;
+
+public class Tutor : BaseEntity
+{
+    public string Name { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public string? Email { get; set; }
+    public ICollection<Pet> Pets { get; set; } = new List<Pet>();
+}

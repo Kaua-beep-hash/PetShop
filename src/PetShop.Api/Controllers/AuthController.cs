@@ -1,0 +1,36 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using PetShop.Application.Dtos;
+using PetShop.Application.Services;
+
+namespace PetShop.Api.Controllers;
+
+/// <summary>Cadastro e login de usuários do sistema (retorna token JWT).</summary>
+[ApiController]
+[Route("api/auth")]
+[AllowAnonymous]
+[EnableRateLimiting("auth")]
+[Produces("application/json")]
+public sealed class AuthController(AuthService auth) : ControllerBase
+{
+    /// <summary>Cria um usuário. O primeiro usuário cadastrado recebe o perfil Admin; os demais, Attendant.</summary>
+    [HttpPost("register")]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request, CancellationToken ct)
+    {
+        var response = await auth.RegisterAsync(request, ct);
+        return StatusCode(StatusCodes.Status201Created, response);
+    }
+
+    /// <summary>Autentica o usuário e devolve um token JWT (Bearer).</summary>
+    [HttpPost("login")]
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<ActionResult<AuthResponse>> Login(LoginRequest request, CancellationToken ct) =>
+        Ok(await auth.LoginAsync(request, ct));
+}

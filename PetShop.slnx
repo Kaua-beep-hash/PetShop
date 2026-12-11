@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PetShop.Domain/PetShop.Domain.csproj" />
+    <Project Path="src/PetShop.Application/PetShop.Application.csproj" />
+    <Project Path="src/PetShop.Infrastructure/PetShop.Infrastructure.csproj" />
+    <Project Path="src/PetShop.Api/PetShop.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PetShop.Tests/PetShop.Tests.csproj" />
+  </Folder>
+</Solution>

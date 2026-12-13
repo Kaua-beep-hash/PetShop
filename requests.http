@@ -1,6 +1,7 @@
 @host = http://localhost:8080
 
-### 1) Cadastrar usuário (o primeiro vira Admin)
+### 1) Cadastrar o primeiro usuário (vira Admin). Só funciona com o sistema vazio;
+###    se já existir usuário, pule para o passo 2 com o e-mail e a senha dele.
 POST {{host}}/api/auth/register
 Content-Type: application/json
 
@@ -60,3 +61,10 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "name": "Hidratação", "description": "Hidratação de pelagem", "price": 40.00, "durationMinutes": 30, "active": true }
+
+### 10) Criar atendente (somente Admin; sem token é 401 e como atendente é 403)
+POST {{host}}/api/auth/register
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Ana Atendente", "email": "ana@petshop.com", "password": "Atende123" }

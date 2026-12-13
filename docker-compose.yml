@@ -6,8 +6,8 @@ services:
       POSTGRES_DB: petshop
       POSTGRES_USER: petshop
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-petshop_dev}
-    ports:
-      - "127.0.0.1:5432:5432"   # só acessível da própria máquina
+    # Sem "ports": o banco só é alcançável pela API, dentro da rede do Docker.
+    # Para acessá-lo da sua máquina (API local, DBeaver...), use o docker-compose.dev.yml.
     volumes:
       - petshop-data:/var/lib/postgresql/data
     healthcheck:

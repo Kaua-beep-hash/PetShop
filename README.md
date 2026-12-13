@@ -44,14 +44,14 @@ docker compose up --build
 
 Acesse a **tela de login em http://localhost:8080/** e a documentação em **http://localhost:8080/swagger**. O schema do banco e alguns serviços iniciais (Banho, Tosa, Consulta) são criados automaticamente.
 
-Para fixar senhas/chaves, copie `.env.example` para `.env` e ajuste. **Sem `JWT_KEY` no `.env`, a API gera uma chave aleatória a cada inicialização** (nenhuma chave fica pública no repositório; o efeito é que os logins expiram quando a API reinicia, e um aviso aparece no log). A senha do banco de demonstração (`petshop_dev`) só é usada na rede interna do Docker, e a porta 5432 só é publicada em `127.0.0.1`; defina `POSTGRES_PASSWORD` antes de expor o sistema fora da sua máquina.
+Para fixar senhas/chaves, copie `.env.example` para `.env` e ajuste. **Sem `JWT_KEY` no `.env`, a API gera uma chave aleatória a cada inicialização** (nenhuma chave fica pública no repositório; o efeito é que os logins expiram quando a API reinicia, e um aviso aparece no log). O banco **não publica nenhuma porta** no `docker-compose.yml`: só a API o alcança, dentro da rede do Docker, então a senha de demonstração (`petshop_dev`) não fica exposta. Defina `POSTGRES_PASSWORD` no `.env` se for usar um volume de banco em outro ambiente.
 
 ### Opção 2 — API local + banco em Docker
 
 Pré-requisitos: .NET 10 SDK e Docker.
 
 ```bash
-docker compose up -d db
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db   # publica o banco só em 127.0.0.1
 dotnet run --project src/PetShop.Api
 ```
 
@@ -147,6 +147,6 @@ As listagens (`/api/tutors`, `/api/pets`, `/api/services`, `/api/appointments`) 
 
 ## Decisões e limitações conhecidas
 
-- O primeiro cadastro é livre por definição (é assim que o Admin nasce): em uma instalação nova, quem cadastrar primeiro vira Admin. Em produção, faça o primeiro cadastro logo após subir o sistema.
+- O primeiro cadastro é livre por definição (é assim que o Admin nasce): em uma instalação nova, quem cadastrar primeiro vira Admin, então faça-o logo após subir o sistema. O banco garante um único Admin (índice único parcial), mesmo se dois primeiros cadastros chegarem ao mesmo tempo: o segundo recebe 409.
 - O TLS deve terminar no servidor de borda/proxy; a API envia HSTS nas respostas HTTPS e cabeçalhos de segurança (CSP, X-Frame-Options, nosniff) em todas.
 - Evoluções possíveis: refresh token, e-mail de lembrete de agendamento, paginação na tela web, perfil para gerenciar/desativar usuários.

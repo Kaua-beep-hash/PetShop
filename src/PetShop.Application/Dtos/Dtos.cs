@@ -34,7 +34,8 @@ public sealed record TutorRequest
     [Required, StringLength(100, MinimumLength = 2)]
     public string Name { get; init; } = string.Empty;
 
-    [Required, StringLength(30, MinimumLength = 8)]
+    [Required, StringLength(30, MinimumLength = 8),
+     RegularExpression(@"^\+?[0-9\s()\-]{8,30}$", ErrorMessage = "Telefone inválido: use apenas números, espaços, parênteses, hífen e um + opcional no início.")]
     public string Phone { get; init; } = string.Empty;
 
     [EmailAddress, StringLength(160)]

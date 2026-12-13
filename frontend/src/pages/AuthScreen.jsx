@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { Button, Field } from '../components/ui.jsx';
 import Icon from '../components/icons.jsx';
 import logoMark from '../assets/logo-mark.png';
-import loginHero from '../assets/login-hero.jpg';
+import loginHero from '../assets/login-hero.webp';
 
 
 // Mostra o cadastro do primeiro Admin só enquanto o sistema está vazio; depois, apenas o login.

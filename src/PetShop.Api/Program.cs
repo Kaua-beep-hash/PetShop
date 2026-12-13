@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Security.Cryptography;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -28,6 +29,16 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 // ---------- Autenticação JWT ----------
 var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>() ?? new JwtSettings();
+
+// Demonstração sem .env: em vez de usar uma chave conhecida, gera uma chave aleatória a cada inicialização
+// (os tokens deixam de valer quando a API reinicia). Só ocorre com Jwt:EphemeralKeyIfMissing=true.
+var ephemeralJwtKey = string.IsNullOrWhiteSpace(jwt.Key) && builder.Configuration.GetValue<bool>("Jwt:EphemeralKeyIfMissing");
+if (ephemeralJwtKey)
+{
+    jwt.Key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+    builder.Configuration["Jwt:Key"] = jwt.Key;
+}
+
 if (string.IsNullOrWhiteSpace(jwt.Key) || jwt.Key.Length < 32)
     throw new InvalidOperationException("Configure 'Jwt:Key' com pelo menos 32 caracteres (ex.: variável de ambiente Jwt__Key).");
 
@@ -102,9 +113,24 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// A chave padrão do docker-compose é pública (está no repositório): serve só para demonstração.
-if (jwt.Key.StartsWith("troque-esta-chave", StringComparison.Ordinal))
-    app.Logger.LogWarning("Jwt:Key está com o valor padrão de demonstração. Defina JWT_KEY no arquivo .env antes de expor a API.");
+if (ephemeralJwtKey)
+    app.Logger.LogWarning("Jwt:Key não foi definida: usando uma chave aleatória temporária (os logins expiram ao reiniciar a API). Defina JWT_KEY no arquivo .env para uma chave fixa.");
+
+// Cabeçalhos de segurança. O Swagger UI usa scripts/estilos inline, então a CSP vale para o resto do site.
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Referrer-Policy"] = "no-referrer";
+    if (!context.Request.Path.StartsWithSegments("/swagger"))
+        headers["Content-Security-Policy"] =
+            "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+    await next();
+});
+// HSTS só é enviado em respostas HTTPS (o TLS normalmente termina no proxy/servidor de borda).
+if (!app.Environment.IsDevelopment())
+    app.UseHsts();
 
 app.UseExceptionHandler();
 app.UseDefaultFiles();

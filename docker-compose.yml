@@ -24,7 +24,9 @@ services:
         condition: service_healthy
     environment:
       ConnectionStrings__Default: Host=db;Port=5432;Database=petshop;Username=petshop;Password=${POSTGRES_PASSWORD:-petshop_dev}
-      Jwt__Key: ${JWT_KEY:-troque-esta-chave-em-producao-minimo-32-caracteres}
+      Jwt__Key: ${JWT_KEY:-}
+      # Sem JWT_KEY no .env, a API gera uma chave aleatória temporária (nada de chave pública no repositório).
+      Jwt__EphemeralKeyIfMissing: "true"
       Swagger__Enabled: "true"
     ports:
       - "8080:8080"

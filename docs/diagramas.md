@@ -10,7 +10,7 @@ flowchart LR
     A -. herda .-> V
     D -. herda .-> A
 
-    subgraph Sistema[PetShop API]
+    subgraph Sistema[Patinha]
         UC1((Cadastrar primeiro Admin))
         UC2((Fazer login))
         UC3((Gerenciar tutores))

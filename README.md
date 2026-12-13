@@ -1,4 +1,4 @@
-# PetShop API 🐾
+# Patinha 🐾
 
 API REST para gestão de um pet shop: **tutores, pets, catálogo de serviços e agendamentos**, com autenticação JWT, CRUD completo, Swagger, testes automatizados e banco PostgreSQL em container Docker.
 

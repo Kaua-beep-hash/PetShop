@@ -95,7 +95,7 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "PetShop API",
+        Title = "Patinha API",
         Version = "v1",
         Description = "API REST para gestão de pet shop: tutores, pets, serviços e agendamentos. " +
                       "Faça login em /api/auth/login, copie o token e clique em 'Authorize'."
@@ -150,7 +150,7 @@ app.UseStaticFiles();
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
     app.UseSwagger();
-    app.UseSwaggerUI(c => c.DocumentTitle = "PetShop API - Swagger");
+    app.UseSwaggerUI(c => c.DocumentTitle = "Patinha API - Swagger");
 }
 
 app.UseCors(); // antes do limitador, para que até a resposta 429 carregue os cabeçalhos CORS

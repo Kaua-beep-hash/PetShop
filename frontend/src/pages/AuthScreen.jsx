@@ -37,7 +37,7 @@ export default function AuthScreen({ onSignedIn }) {
     <main className="auth">
       <form className="auth-card glass form" onSubmit={submit}>
         <div className="brand">
-          <span className="brand-mark"><Icon name="paw" /></span> PetShop
+          <span className="brand-mark"><Icon name="paw" /></span> Patinha
         </div>
         {open === null ? (
           <p>Conectando à API…</p>

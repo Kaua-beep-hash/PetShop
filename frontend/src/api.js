@@ -1,4 +1,4 @@
-// Cliente da PetShop API. Só chama endpoints que existem em src/PetShop.Api/Controllers.
+// Cliente da API do Patinha. Só chama endpoints que existem em src/PetShop.Api/Controllers.
 const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '');
 const TOKEN_KEY = 'petshop.session';
 

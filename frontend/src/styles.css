@@ -105,9 +105,10 @@
 
 /* ---------- Tela de login: imagem inteira à esquerda, formulário solto no fundo à direita ---------- */
 .auth { min-height: 100vh; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; padding: 20px; align-items: center; }
-/* A imagem (735x1408) nunca é cortada nem esticada: a altura acompanha a janela e a largura segue a
-   proporção original. Sem recorte, todos os pixels da foto são aproveitados. */
-.auth-art { display: block; height: calc(100vh - 40px); width: auto; max-width: 48vw; object-fit: contain; border-radius: var(--radius-lg); box-shadow: var(--glass-shadow); }
+/* A imagem (734x1408) nunca é cortada nem esticada. A caixa tem EXATAMENTE a proporção dela: a largura é
+   a menor entre 48% da janela e o que a altura permite (altura útil x 734/1408). Antes, só a altura era
+   fixa; em janelas estreitas a imagem encolhia dentro da caixa e sobravam faixas vazias em cima e embaixo. */
+.auth-art { display: block; aspect-ratio: 734 / 1408; height: auto; width: min(48vw, calc((100vh - 40px) * 734 / 1408)); object-fit: cover; border-radius: 44px; box-shadow: var(--glass-shadow); }
 
 /* Formulário direto sobre o fundo, sem cartão. */
 .auth-form { width: min(440px, 100%); justify-self: center; gap: 16px; text-align: left; }

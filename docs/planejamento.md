@@ -43,7 +43,7 @@ O projeto é feito em dupla. Os papéis abaixo são assumidos pelos dois integra
 
 ## Evidências
 
-Os prints do sistema foram gerados em 13/12/2026 a partir da versão atual do repositório, executada com `docker compose`, usando dados de exemplo fictícios.
+Os prints do sistema (interface React PetCare) foram gerados em 13/12/2026 a partir da versão atual do repositório, executada com Docker, usando dados de exemplo fictícios. Os prints do GitHub e dos testes são da rodada anterior.
 
 ### Histórico de commits no GitHub
 Repositório: <https://github.com/Kaua-beep-hash/PetShop/commits/main>
@@ -67,25 +67,17 @@ Saída real do comando `dotnet test`: 69 testes passando (regras de negócio, va
 
 ![Painel inicial](img/evidencias/02-painel-inicio.png)
 
-**Agendamentos:**
+**Agendamentos** (remarcar, cancelar e concluir; só o Admin exclui):
 
 ![Agendamentos](img/evidencias/03-agendamentos.png)
 
-**Tutores e pets** (cadastro, edição e exclusão):
+**Novo agendamento** (pet, serviço do catálogo, data futura; horário ocupado é recusado pela API):
 
-![Tutores e pets](img/evidencias/04-tutores-e-pets.png)
+![Novo agendamento](img/evidencias/05-novo-agendamento.png)
 
-**Catálogo de serviços** (Admin edita, ativa/desativa e exclui):
+**Pets e tutores** (cadastro, edição e busca; exclusão só para o Admin):
 
-![Serviços](img/evidencias/05-servicos.png)
-
-**Área do Admin — gerenciar agendamentos:**
-
-![Admin: agendamentos](img/evidencias/06-admin-agendamentos.png)
-
-**Área do Admin — gerenciar tutores:**
-
-![Admin: tutores](img/evidencias/07-admin-tutores.png)
+![Pets e tutores](img/evidencias/04-tutores-e-pets.png)
 
 **Área do Admin — criar atendentes:**
 

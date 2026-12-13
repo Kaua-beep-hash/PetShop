@@ -4,7 +4,7 @@ const $ = (s) => document.querySelector(s);
 const el = (t, p = {}, ...k) => {
   const e = document.createElement(t);
   for (const [a, v] of Object.entries(p)) a === 'class' ? (e.className = v) : a.startsWith('on') ? e.addEventListener(a.slice(2), v) : e.setAttribute(a, v);
-  for (const x of k.flat()) e.append(x instanceof Node ? x : document.createTextNode(x ?? '')); // textContent: sem XSS
+  for (const x of k.flat(Infinity)) e.append(x instanceof Node ? x : document.createTextNode(x ?? '')); // textContent: sem XSS
   return e;
 };
 let S = JSON.parse(sessionStorage.getItem('s') || 'null'), page = 'home', tt;

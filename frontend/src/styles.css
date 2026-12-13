@@ -1,0 +1,129 @@
+/* Layout e componentes. Cores, blur e raios vêm do theme.css. */
+
+/* ---------- Estrutura: sidebar + conteúdo ---------- */
+.shell { display: grid; grid-template-columns: 250px 1fr; gap: 20px; padding: 20px; min-height: 100vh; }
+.sidebar { position: sticky; top: 20px; height: calc(100vh - 40px); display: flex; flex-direction: column; padding: 22px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 700 1.25rem var(--font-display); padding: 0 8px 22px; }
+.brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--brand); color: #fff; }
+.nav { display: flex; flex-direction: column; gap: 6px; }
+.nav a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: var(--radius-sm); color: var(--ink-soft); text-decoration: none; font-weight: 600; }
+.nav a:hover { background: rgba(255, 255, 255, 0.55); color: var(--ink); }
+.nav a[aria-current='page'] { background: var(--glass-bg-strong); color: var(--brand); box-shadow: 0 3px 12px rgba(91, 63, 208, 0.15); }
+.profile { margin-top: auto; padding: 14px; border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.5); display: grid; gap: 10px; }
+.profile-who { display: flex; align-items: center; gap: 10px; }
+.profile-who b { display: block; line-height: 1.2; }
+.profile-who small { color: var(--ink-soft); }
+.avatar { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-weight: 700; flex: none; }
+
+.main { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.topbar { display: flex; align-items: center; gap: 16px; }
+.topbar h1 { font-size: 1.7rem; }
+.topbar p { margin: 0; color: var(--ink-soft); }
+.menu-btn { display: none; }
+.search { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; width: min(340px, 40vw); color: var(--ink-soft); }
+.search input { border: 0; background: transparent; font: inherit; color: var(--ink); width: 100%; outline: none; }
+.search:focus-within { outline: 3px solid var(--brand); }
+.search input::placeholder { color: var(--ink-soft); }
+
+/* ---------- Cartões e grades ---------- */
+.card { padding: 22px; }
+.card > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.card h2 { font-size: 1.1rem; }
+.grid { display: grid; gap: 20px; }
+.grid-dash { grid-template-columns: 1.6fr 1fr; }
+.grid-cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.stat { padding: 16px; border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.5); }
+.stat b { display: block; font: 700 2rem/1 var(--font-display); }
+.stat span { color: var(--ink-soft); font-size: 0.9rem; }
+
+/* Cartão de destaque do painel: pet no halo, como na referência */
+.hero { display: grid; grid-template-columns: 1fr 200px; align-items: center; gap: 16px; min-height: 230px; overflow: hidden; position: relative; }
+.hero h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.hero p { color: var(--ink-soft); margin: 6px 0 16px; max-width: 42ch; }
+.halo { justify-self: center; width: 180px; height: 180px; border-radius: 50%; display: grid; place-items: center; color: var(--brand);
+  background: radial-gradient(circle at 35% 30%, #fff, var(--brand-soft) 70%); box-shadow: 0 0 0 14px rgba(255, 255, 255, 0.35), 0 0 0 30px rgba(255, 255, 255, 0.18); }
+.ring { --pct: 0; width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center; margin: 4px auto 12px;
+  background: conic-gradient(var(--brand) calc(var(--pct) * 1%), rgba(255, 255, 255, 0.6) 0); }
+.ring div { width: 100px; height: 100px; border-radius: 50%; background: var(--glass-bg-strong); display: grid; place-items: center; text-align: center; font: 700 1.5rem var(--font-display); line-height: 1.1; }
+.ring small { display: block; font: 500 0.75rem var(--font-body); color: var(--ink-soft); }
+.pet-avatar { display: grid; place-items: center; border-radius: 50%; background: var(--brand-soft); color: var(--brand); flex: none; }
+
+/* ---------- Listas ---------- */
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: rgba(255, 255, 255, 0.5); }
+.row-main { flex: 1; min-width: 0; }
+.row-main b, .row-main span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-main span { color: var(--ink-soft); font-size: 0.9rem; }
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.pet-card { display: grid; gap: 12px; padding: 20px; }
+.pet-card .top { display: flex; gap: 12px; align-items: center; }
+.pet-card h3 { font-size: 1.1rem; }
+.pet-card p { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.toolbar .grow { flex: 1; }
+
+/* ---------- Botões, selos, campos ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 999px; border: 1px solid transparent; font: 700 0.95rem var(--font-body); cursor: pointer; transition: background 0.15s, transform 0.15s; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--brand); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--brand-strong); }
+.btn-ghost { background: rgba(255, 255, 255, 0.6); color: var(--ink); border-color: rgba(255, 255, 255, 0.85); }
+.btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.9); }
+.btn-danger { background: var(--bad-bg); color: var(--bad); border-color: rgba(163, 36, 58, 0.25); }
+.btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+.icon-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.6); color: var(--ink); cursor: pointer; }
+.icon-btn:hover { background: #fff; }
+.badge { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.badge-ok { background: var(--ok-bg); color: var(--ok); }
+.badge-warn { background: var(--warn-bg); color: var(--warn); }
+.badge-bad { background: var(--bad-bg); color: var(--bad); }
+.badge-info { background: var(--brand-soft); color: var(--brand-strong); }
+
+.form { display: grid; gap: 14px; }
+.field { display: grid; gap: 5px; font-weight: 600; font-size: 0.92rem; }
+.field input, .field select, .field textarea { font: 500 1rem var(--font-body); color: var(--ink); padding: 11px 14px; border-radius: var(--radius-sm); border: 1px solid rgba(91, 63, 208, 0.3); background: rgba(255, 255, 255, 0.85); width: 100%; }
+.field small { color: var(--ink-soft); font-weight: 500; }
+.form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
+.cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.empty { display: grid; justify-items: center; gap: 4px; text-align: center; padding: 28px 12px; color: var(--ink-soft); }
+.empty strong { color: var(--ink); font: 700 1.05rem var(--font-display); }
+.empty p { margin: 0; max-width: 38ch; }
+
+/* ---------- Modal e aviso ---------- */
+.modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 16px; background: rgba(38, 26, 85, 0.35); }
+/* Dentro do modal o vidro é mais opaco: formulários precisam de contraste firme. */
+.glass.solid { background: rgba(255, 255, 255, 0.86); }
+.modal { width: min(520px, 100%); max-height: 92vh; overflow: auto; padding: 24px; }
+.modal > header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.toast-region { position: fixed; z-index: 30; left: 0; right: 0; bottom: 24px; display: grid; justify-items: center; pointer-events: none; }
+.toast { padding: 12px 20px; border-radius: 999px; font-weight: 600; background: var(--glass-bg-strong); }
+.toast-err { color: var(--bad); }
+.toast-ok { color: var(--ok); }
+
+/* ---------- Telas de login / primeiro acesso ---------- */
+.auth { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.auth-card { width: min(440px, 100%); padding: 34px 30px; display: grid; gap: 18px; }
+.auth-card .brand { padding: 0; }
+.auth-card h1 { font-size: 1.8rem; }
+.auth-card p { margin: 0; color: var(--ink-soft); }
+.error { color: var(--bad); font-weight: 600; margin: 0; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1100px) { .grid-dash { grid-template-columns: 1fr; } }
+@media (max-width: 860px) {
+  .shell { grid-template-columns: 1fr; padding: 12px; }
+  /* No celular a sidebar vira uma gaveta que abre pelo botão de menu. */
+  .sidebar { position: fixed; z-index: 15; inset: 12px auto 12px 12px; width: 260px; height: auto; transform: translateX(-120%); transition: transform 0.2s; }
+  .sidebar.open { transform: none; }
+  .menu-btn { display: grid; }
+  .search { display: none; }
+  .hero { grid-template-columns: 1fr; }
+  .halo { display: none; }
+  .stats { grid-template-columns: 1fr; }
+  .cols-2 { grid-template-columns: 1fr; }
+  .row { flex-wrap: wrap; }
+  .row-actions { width: 100%; justify-content: flex-start; }
+  .topbar h1 { font-size: 1.4rem; }
+}

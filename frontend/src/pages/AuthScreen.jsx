@@ -38,8 +38,12 @@ export default function AuthScreen({ onSignedIn }) {
 
   return (
     <main className="auth">
-      {/* A imagem já traz logo, título e moldura. Fica inteira, sem recorte, na proporção original (máxima nitidez). */}
-      <img className="auth-art" src={loginPets} alt="Uma mulher sorrindo com um cachorro e um gato em um campo verde. Cuidando de quem você ama." />
+      {/* Foto horizontal ocupando cerca de 70% da largura. Logo e título são texto real por cima dela. */}
+      <section className="auth-art">
+        <img className="art-photo" src={loginPets} alt="Uma mulher sorrindo com um cachorro e um gato em um parque verde, ao entardecer." />
+        <div className="art-brand"><img className="brand-logo" src={logoMark} alt="" /> PetCare</div>
+        <div className="art-foot"><h2>Cuidando de quem você <em>ama</em></h2></div>
+      </section>
       <form className="auth-form form" onSubmit={submit}>
         <div className="brand">
           <img className="brand-logo" src={logoMark} alt="" /> PetCare

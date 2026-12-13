@@ -103,12 +103,20 @@
 .toast-err { color: var(--bad); }
 .toast-ok { color: var(--ok); }
 
-/* ---------- Tela de login: imagem inteira à esquerda, formulário solto no fundo à direita ---------- */
-.auth { min-height: 100vh; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; padding: 20px; align-items: center; }
-/* A imagem (734x1408) nunca é cortada nem esticada. A caixa tem EXATAMENTE a proporção dela: a largura é
-   a menor entre 48% da janela e o que a altura permite (altura útil x 734/1408). Antes, só a altura era
-   fixa; em janelas estreitas a imagem encolhia dentro da caixa e sobravam faixas vazias em cima e embaixo. */
-.auth-art { display: block; aspect-ratio: 734 / 1408; height: auto; width: min(48vw, calc((100vh - 40px) * 734 / 1408)); object-fit: cover; border-radius: 44px; box-shadow: var(--glass-shadow); }
+/* ---------- Tela de login: foto grande à esquerda (~70%), formulário solto no fundo à direita ---------- */
+.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(300px, 1fr); gap: 24px; padding: 20px; align-items: center; }
+/* Caixa com a MESMA proporção da foto (1344x756): nada é cortado. Nunca passa do tamanho original (sem ampliar). */
+.auth-art { position: relative; overflow: hidden; width: 100%; max-width: 1344px; aspect-ratio: 1344 / 756; justify-self: center; border-radius: 44px; box-shadow: var(--glass-shadow); background: var(--brand-strong); }
+/* Como a caixa tem a proporção da foto, o cover não corta nada. */
+.art-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Degradês verde-petróleo em cima e embaixo garantem o contraste do logo e do título sobre a foto. */
+.auth-art::before, .auth-art::after { content: ''; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
+.auth-art::before { top: 0; height: 140px; background: linear-gradient(180deg, rgba(11, 46, 51, 0.55), transparent); }
+.auth-art::after { bottom: 0; height: 42%; background: linear-gradient(0deg, rgba(11, 46, 51, 0.8), transparent); }
+.art-brand { position: absolute; z-index: 2; top: 24px; left: 30px; display: flex; align-items: center; gap: 12px; color: #fff; font: 700 1.5rem var(--font-display); }
+.art-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; color: #fff; padding: 0 36px 34px; }
+.art-foot h2 { font-size: clamp(1.5rem, 2.6vw, 2.9rem); line-height: 1.06; max-width: 16ch; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.35); }
+.art-foot em { font-style: normal; color: var(--accent); } /* amarelo sobre o degradê escuro: contraste alto */
 
 /* Formulário direto sobre o fundo, sem cartão. */
 .auth-form { width: min(440px, 100%); justify-self: center; gap: 16px; text-align: left; }

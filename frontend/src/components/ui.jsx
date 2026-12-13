@@ -59,6 +59,38 @@ export function Field({ label, hint, children }) {
   );
 }
 
+// ---------- Campo de data (dd/mm/aaaa) ----------
+// Texto com máscara em vez de <input type="date">: no campo nativo o Backspace só apaga o trecho
+// (dia, mês ou ano) em foco e não atravessa as barras. Aqui o Backspace apaga um caractere por vez.
+const isoToBr = (iso) => (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split('-').reverse().join('/') : '');
+const maskBr = (raw) => {
+  const d = raw.replace(/\D/g, '').slice(0, 8);
+  return [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter(Boolean).join('/');
+};
+// Devolve o ISO (aaaa-mm-dd) se o texto for uma data real, do passado e a partir de 1900; senão ''.
+function brToIso(txt) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(txt);
+  if (!m) return '';
+  const [, dd, mm, yyyy] = m; const d = +dd, mo = +mm, y = +yyyy;
+  const dt = new Date(y, mo - 1, d);
+  if (y < 1900 || dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d || dt > new Date()) return '';
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+export function DateInput({ value, onChange, ...rest }) {
+  const [text, setText] = useState(isoToBr(value));
+  const ref = useRef(null);
+  const invalid = text !== '' && brToIso(text) === '';
+  useEffect(() => {
+    ref.current?.setCustomValidity(invalid ? 'Informe uma data válida no formato dd/mm/aaaa (não pode ser futura).' : '');
+  }, [invalid]);
+  return (
+    <input ref={ref} type="text" inputMode="numeric" autoComplete="off" placeholder="dd/mm/aaaa" maxLength={10}
+      value={text} aria-invalid={invalid || undefined} {...rest}
+      onChange={(e) => { const t = maskBr(e.target.value); setText(t); onChange(brToIso(t)); }} />
+  );
+}
+
 export const Button = ({ variant = 'primary', icon, className = '', children, ...props }) => (
   <button className={`btn btn-${variant} ${className}`} {...props}>
     {icon && <Icon name={icon} size={18} />}

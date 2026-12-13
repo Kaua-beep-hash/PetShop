@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { api } from '../api.js';
 import { useLoad } from '../useLoad.js';
-import { Badge, Button, Empty, Field, Modal, PetAvatar, useToast } from '../components/ui.jsx';
+import { Badge, Button, DateInput, Empty, Field, Modal, PetAvatar, useToast } from '../components/ui.jsx';
 import Icon from '../components/icons.jsx';
 import { SPECIES } from '../format.js';
 
@@ -92,7 +92,7 @@ function PetModal({ pet, tutors, onClose, onSaved }) {
           <Field label="Espécie">
             <select value={f.species} onChange={set('species')}>{Object.entries(SPECIES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           </Field>
-          <Field label="Nascimento"><input type="date" value={f.birthDate} onChange={set('birthDate')} /></Field>
+          <Field label="Nascimento"><DateInput value={f.birthDate} onChange={(v) => setF((cur) => ({ ...cur, birthDate: v }))} /></Field>
         </div>
         <Field label="Raça"><input value={f.breed} onChange={set('breed')} maxLength={80} /></Field>
         <Field label="Tutor">

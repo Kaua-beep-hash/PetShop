@@ -113,7 +113,7 @@ Todas as falhas retornam **Problem Details (RFC 7807)**:
 - Senhas nunca são armazenadas em texto: PBKDF2-SHA256 + salt aleatório + comparação em tempo constante.
 - Mensagem de login genérica (não revela se o e-mail existe).
 - JWT assinado (HS256) com validação de emissor, audiência e expiração; a chave vem de configuração/variável de ambiente (`Jwt__Key`), nunca do código.
-- Rate limiting nos endpoints de autenticação e CORS restrito às origens configuradas.
+- Rate limiting por IP nos endpoints de autenticação; CORS não é habilitado (a tela web é servida pela própria API, na mesma origem).
 - Container da API roda com usuário não-root.
 
 ## Documentação do projeto

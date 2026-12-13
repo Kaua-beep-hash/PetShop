@@ -52,10 +52,6 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-// ---------- CORS (para o front-end de login) ----------
-var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
-builder.Services.AddCors(o => o.AddPolicy("Frontend", p => p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
-
 // ---------- Limite de requisições nos endpoints de autenticação (anti força-bruta) ----------
 builder.Services.AddRateLimiter(o =>
 {
@@ -120,7 +116,6 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger
     app.UseSwaggerUI(c => c.DocumentTitle = "PetShop API - Swagger");
 }
 
-app.UseCors("Frontend");
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

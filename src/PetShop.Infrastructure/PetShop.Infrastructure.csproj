@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="..\PetShop.Application\PetShop.Application.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.*" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.*" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.*" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.*" />
     <!-- Dependência transitiva do EF Core/Npgsql com vulnerabilidade na 10.0.2 (GHSA-jhxf-6qff-p2jg): força a versão corrigida. -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.*" />
   </ItemGroup>

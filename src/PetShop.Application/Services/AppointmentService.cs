@@ -46,9 +46,21 @@ public sealed class AppointmentService(
         var appointment = await FindAsync(id, ct);
         appointment.EnsureScheduled("alterar");
 
+        var start = request.ScheduledAtUtc.ToUtc();
+
+        // Só as observações mudaram: não revalida data futura nem conflito, para que dê
+        // para corrigir a anotação de um atendimento que já passou do horário.
+        if (request.PetId == appointment.PetId
+            && request.ServiceItemId == appointment.ServiceItemId
+            && start == appointment.ScheduledAtUtc)
+        {
+            appointment.Notes = request.Notes?.Trim();
+            await appointments.SaveChangesAsync(ct);
+            return appointment.ToResponse();
+        }
+
         var pet = await GetPetAsync(request.PetId, ct);
         var service = await GetActiveServiceAsync(request.ServiceItemId, ct);
-        var start = request.ScheduledAtUtc.ToUtc();
         var end = await ValidateSlotAsync(pet.Id, service, start, ignoreId: id, ct);
 
         appointment.PetId = pet.Id;
@@ -74,6 +86,9 @@ public sealed class AppointmentService(
     public async Task<AppointmentResponse> CompleteAsync(Guid id, CancellationToken ct = default)
     {
         var appointment = await FindAsync(id, ct);
+        if (appointment.ScheduledAtUtc > clock.GetUtcNow().UtcDateTime)
+            throw new BusinessRuleException("Só é possível concluir um atendimento cujo horário já começou.");
+
         appointment.Complete();
         await appointments.SaveChangesAsync(ct);
         return appointment.ToResponse();

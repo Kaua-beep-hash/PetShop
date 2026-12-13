@@ -291,7 +291,7 @@ As metas marcadas como “meta” são objetivos de projeto que não foram medid
 
 ## 6.2 Diagrama de casos de uso
 
-<img src="img/media/a177a96f286d7e8030aa3c1f1c691f79c29692ff.png" title="Figura 2" style="width:3.4375in;height:4.45833in" alt="Diagrama de casos de uso" />
+<img src="img/media/a177a96f286d7e8030aa3c1f1c691f79c29692ff.png" title="Figura 2" style="width:3.4375in;height:5.12784in" alt="Diagrama de casos de uso" />
 
 *Figura 2 – Diagrama de casos de uso*
 

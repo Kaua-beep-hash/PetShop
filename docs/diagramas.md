@@ -10,7 +10,7 @@ flowchart LR
     A -. herda .-> V
     D -. herda .-> A
 
-    subgraph Sistema[Patinha]
+    subgraph Sistema[Pawfect Care]
         UC1((Cadastrar primeiro Admin))
         UC2((Fazer login))
         UC3((Gerenciar tutores))

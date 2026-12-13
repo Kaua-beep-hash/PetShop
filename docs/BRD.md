@@ -1,5 +1,5 @@
 # BRD — Documento de Requisitos de Negócio
-**Sistema:** Patinha — gestão de clientes, pets e agendamento de serviços
+**Sistema:** Pawfect Care — gestão de clientes, pets e agendamento de serviços
 
 ## 1. Contexto
 Pet shops de pequeno porte costumam controlar clientes e horários em cadernos ou planilhas. Isso causa agendamentos duplicados, perda de histórico e dificuldade de saber quais pets e tutores já foram atendidos.

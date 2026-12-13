@@ -19,7 +19,7 @@ Legenda de status: ✅ concluído · ☐ pendente.
 | 3 | Backend 1 | Domínio, EF Core, autenticação JWT, tratamento de erros | Login funcionando | ✅ |
 | 3 | Backend 2 | CRUD de tutores, pets e serviços | Endpoints no Swagger | ✅ |
 | 4 | Backend 3 | Agendamentos e regras de negócio | Endpoints + regras RN-02..RN-06 | ✅ |
-| 4 | Qualidade | Testes automatizados, revisão de Clean Code | `dotnet test` verde (58 testes) | ✅ |
+| 4 | Qualidade | Testes automatizados, revisão de Clean Code | `dotnet test` verde (69 testes) | ✅ |
 | 5 | Documentação | README, documento de evidências com prints | README + evidências (abaixo) | ✅ |
 | 5 | Entrega | Ensaio e apresentação em sala | Apresentação | ☐ |
 
@@ -53,13 +53,13 @@ Repositório: <https://github.com/Kaua-beep-hash/PetShop/commits/main>
 > O repositório não utiliza GitHub Issues nem Projects; o acompanhamento do trabalho é feito pelo histórico de commits acima e por este cronograma.
 
 ### Testes automatizados
-Saída real do comando `dotnet test`: 58 testes passando (regras de negócio, validações e API ponta a ponta).
+Saída real do comando `dotnet test`: 69 testes passando (regras de negócio, validações e API ponta a ponta; cobertura de linhas de cerca de 85%).
 
 ![Resultado do dotnet test](img/evidencias/10-testes.png)
 
 ### Sistema em funcionamento
 
-**Tela de login e cadastro** (o primeiro usuário cadastrado é Admin):
+**Tela de login** (o cadastro público existe só para criar o primeiro Admin; depois o Admin cria os atendentes):
 
 ![Tela de login](img/evidencias/01-login.png)
 
@@ -86,6 +86,10 @@ Saída real do comando `dotnet test`: 58 testes passando (regras de negócio, va
 **Área do Admin — gerenciar tutores:**
 
 ![Admin: tutores](img/evidencias/07-admin-tutores.png)
+
+**Área do Admin — criar atendentes:**
+
+![Admin: criar atendentes](img/evidencias/11-admin-criar-atendentes.png)
 
 **Documentação da API (Swagger):**
 

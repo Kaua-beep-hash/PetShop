@@ -1,5 +1,6 @@
 // Cliente da API do PetCare. Só chama endpoints que existem em src/PetShop.Api/Controllers.
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '');
+// Definida e vazia (build do Docker) = mesma origem; indefinida (dev sem .env) = API local na 8080.
+const BASE = (import.meta.env.VITE_API_URL ?? 'http://localhost:8080').replace(/\/$/, '');
 const TOKEN_KEY = 'petshop.session';
 
 // O token fica em sessionStorage (some ao fechar a aba) e nunca em localStorage.

@@ -24,7 +24,7 @@ src/
 ├── PetShop.Application     # Casos de uso (services), DTOs com validação, contratos (interfaces)
 ├── PetShop.Infrastructure  # EF Core, repositórios, hash de senha, geração do JWT
 └── PetShop.Api             # Controllers, Swagger, autenticação, tratamento global de erros
-                            # wwwroot/: tela de login e painel (HTML + JavaScript)
+                            # wwwroot/: gerado no build do Docker (interface React de frontend/)
 tests/
 └── PetShop.Tests           # Testes automatizados
 docs/                       # BRD, ERS (SRS), diagramas e planejamento
@@ -59,7 +59,7 @@ Acesse a URL exibida no console (por padrão http://localhost:5080/swagger).
 
 ### Interface React (pasta `frontend/`)
 
-Interface nova em React + Vite com CSS puro, no estilo "vidro" (glassmorphism), com a paleta verde-azulada do sistema. Ela usa a mesma API; a interface embutida em `wwwroot` (porta 8080) continua funcionando.
+Interface nova em React + Vite com CSS puro, no estilo "vidro" (glassmorphism), com a paleta verde-azulada do sistema. No Docker ela é compilada junto com a API e servida na própria **porta 8080** (a tela de login do passo acima). O contêiner `frontend` do `docker-compose.dev.yml` (porta 5173) é só para desenvolver com recarga automática.
 
 **Com Docker** (API, banco e interface juntos):
 

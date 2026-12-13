@@ -184,7 +184,7 @@ O diagrama de contexto está na seção 6.1.
 
 - Um pet só pode estar em um atendimento por vez; a capacidade de atendimento do estabelecimento não é modelada nesta versão.
 
-- Na versão de demonstração, o cadastro de usuários é aberto; em produção deve ser restrito ao Admin.
+- O cadastro público existe apenas enquanto não há nenhum usuário (cria o primeiro Admin); depois disso só o Admin cria usuários.
 
 - A chave de assinatura do JWT é fornecida por configuração do ambiente.
 
@@ -196,8 +196,8 @@ Os requisitos estão organizados por módulo. Prioridade: Essencial (o sistema n
 
 | **ID** | **Requisito**                                                                                                                                                                       | **Prioridade** | **Regras**   |
 |--------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------|--------------|
-| RF-01  | O sistema deve permitir o cadastro de usuário com nome, e-mail e senha (de 8 a 128 caracteres, com ao menos uma letra e um número), recusando e-mail já cadastrado.                 | Essencial      | RN-08, RN-11 |
-| RF-02  | O sistema deve autenticar o usuário por e-mail e senha e emitir um token JWT com prazo de validade. Todos os endpoints, exceto cadastro, login e health, devem exigir token válido. | Essencial      | RN-09        |
+| RF-01  | O sistema deve permitir o cadastro de usuário com nome, e-mail e senha (de 8 a 128 caracteres, com ao menos uma letra e um número), recusando e-mail já cadastrado. O cadastro é público só para o primeiro usuário (Admin); depois, só um Admin autenticado cadastra (perfil Attendant).                 | Essencial      | RN-08, RN-11 |
+| RF-02  | O sistema deve autenticar o usuário por e-mail e senha e emitir um token JWT com prazo de validade. Todos os endpoints, exceto o cadastro do primeiro usuário, o status de cadastro, o login e o health, devem exigir token válido. | Essencial      | RN-09        |
 
 ## 3.2 Módulo Tutores
 
@@ -238,7 +238,8 @@ Os requisitos estão organizados por módulo. Prioridade: Essencial (o sistema n
 | **ID** | **Requisito**                                                                                                                                                                              | **Prioridade** | **Regras** |
 |--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------|------------|
 | RF-12  | O sistema deve expor documentação interativa (Swagger) de todos os endpoints, com autenticação por token.                                                                                  | Essencial      | —          |
-| RF-13  | O sistema deve oferecer tela web de login e cadastro e um painel para operar tutores, pets, serviços e agendamentos, exibindo mensagens de erro compreensíveis e permitindo sair (logout). | Essencial      | —          |
+| RF-13  | O sistema deve oferecer tela web de login (com cadastro do primeiro Admin) e um painel para operar tutores, pets, serviços e agendamentos, exibindo mensagens de erro compreensíveis e permitindo sair (logout). | Essencial      | —          |
+| RF-14  | O sistema deve permitir que o Admin crie usuários Attendant pela tela web (Área do Admin) e pela API. | Importante | RN-08, RN-09 |
 
 # 4. Requisitos Não Funcionais
 
@@ -251,7 +252,7 @@ As metas marcadas como “meta” são objetivos de projeto que não foram medid
 | RNF-03 | Segurança          | Limite de 10 requisições por minuto, por IP, nos endpoints de autenticação; CORS não habilitado (a tela web usa a mesma origem da API).                                                | Teste manual                     |
 | RNF-04 | Confiabilidade     | Erros devolvidos em Problem Details (RFC 7807); falhas inesperadas não expõem detalhes internos.                                                         | Teste manual e revisão de código |
 | RNF-05 | Manutenibilidade   | Arquitetura em camadas (Domain, Application, Infrastructure, Api) com dependências apontando para o domínio.                                             | Revisão de código                |
-| RNF-06 | Qualidade          | Mínimo de 5 testes automatizados (a solução tem 58), executáveis com dotnet test, sem depender de Docker.                                                | dotnet test                      |
+| RNF-06 | Qualidade          | Mínimo de 5 testes automatizados (a solução tem 69), executáveis com dotnet test, sem depender de Docker.                                                | dotnet test                      |
 | RNF-07 | Portabilidade      | Banco e API executáveis com um único comando (docker compose up).                                                                                        | Teste manual                     |
 | RNF-08 | Usabilidade da API | Respostas em JSON, enums como texto, códigos HTTP semânticos e mensagens de validação claras.                                                            | Teste manual (Swagger)           |
 | RNF-09 | Desempenho         | Operações CRUD comuns devem responder em menos de 500 ms em ambiente local.                                                                              | Meta (não medida)                |
@@ -260,6 +261,9 @@ As metas marcadas como “meta” são objetivos de projeto que não foram medid
 | RNF-12 | Escalabilidade     | A API não guarda sessão em memória (autenticação por token), permitindo várias instâncias; o banco roda como serviço separado.                           | Revisão de arquitetura           |
 | RNF-13 | Usabilidade        | A tela web usa português, layout adaptável a telas menores e mostra o motivo de cada erro (por exemplo, horário ocupado).                                | Teste manual                     |
 | RNF-14 | Observabilidade    | Erros inesperados são registrados em log com método e caminho; violações de regra são registradas como aviso.                                            | Revisão de código                |
+| RNF-15 | Segurança          | Respostas com cabeçalhos X-Content-Type-Options, X-Frame-Options, Referrer-Policy e Content-Security-Policy (exceto no Swagger); HSTS em respostas HTTPS. | Teste automatizado |
+| RNF-16 | Integridade        | O banco impede agendamentos ativos sobrepostos do mesmo pet (restrição de exclusão no PostgreSQL), inclusive com requisições simultâneas; o schema é versionado por migrations. | Teste manual em PostgreSQL |
+| RNF-17 | Desempenho         | As listagens aceitam paginação (page e pageSize) e informam o total no cabeçalho X-Total-Count.                                                          | Teste automatizado |
 
 # 5. Regras de Negócio
 
@@ -272,7 +276,7 @@ As metas marcadas como “meta” são objetivos de projeto que não foram medid
 | RN-05  | Serviço inativo não pode ser agendado.                                                                                                                                              | RF-09                   |
 | RN-06  | Somente agendamentos com status Scheduled podem ser alterados, cancelados ou concluídos.                                                                                            | RF-06, RF-07            |
 | RN-07  | Não é permitido excluir tutor que tenha pets, pet que tenha agendamentos nem serviço que tenha agendamentos (o serviço pode ser desativado).                                        | RF-10                   |
-| RN-08  | O primeiro usuário cadastrado é Admin; os demais são Attendant.                                                                                                                     | RF-01, RF-11            |
+| RN-08  | O primeiro usuário cadastrado é Admin; os demais são Attendant e só podem ser criados por um Admin.                                                                                                                     | RF-01, RF-11            |
 | RN-09  | Somente o Admin pode excluir registros e criar, alterar ou excluir serviços.                                                                                                        | RF-02, RF-05, RF-11     |
 | RN-10  | A data de nascimento do pet não pode estar no futuro.                                                                                                                               | RF-04                   |
 | RN-11  | O e-mail do usuário é único, sem diferenciar maiúsculas de minúsculas.                                                                                                              | RF-01                   |
@@ -293,7 +297,7 @@ As metas marcadas como “meta” são objetivos de projeto que não foram medid
 
 | **ID** | **Caso de uso**                 | **Ator**         | **Requisitos**      |
 |--------|---------------------------------|------------------|---------------------|
-| UC-01  | Cadastrar-se                    | Visitante        | RF-01               |
+| UC-01  | Cadastrar o primeiro Admin      | Visitante        | RF-01               |
 | UC-02  | Fazer login                     | Visitante        | RF-02, RF-13        |
 | UC-03  | Gerenciar tutores               | Atendente, Admin | RF-03, RF-10        |
 | UC-04  | Gerenciar pets                  | Atendente, Admin | RF-04, RF-10        |
@@ -302,6 +306,7 @@ As metas marcadas como “meta” são objetivos de projeto que não foram medid
 | UC-07  | Cancelar / concluir atendimento | Atendente, Admin | RF-07               |
 | UC-08  | Gerenciar catálogo de serviços  | Admin            | RF-05, RF-11        |
 | UC-09  | Excluir registros               | Admin            | RF-10, RF-11        |
+| UC-10  | Criar atendentes                | Admin            | RF-01, RF-14        |
 
 ## 6.3 Fluxo do processo de agendamento
 
@@ -341,13 +346,15 @@ Cada critério descreve, no formato Dado / Quando / Então, como verificar se o 
 | CA-18  | RF-13               | Quando se informa login válido na tela web, então o painel é exibido com o nome e o perfil. Quando a senha está errada, então aparece mensagem de erro. Ao clicar em Sair, então a tela de login volta.              | Manual                                                                                                             |
 | CA-19  | RNF-01              | Dado o mesmo texto de senha, quando o hash é gerado duas vezes, então os resultados são diferentes e não contêm a senha.                                                                                             | Automático: Hash\_​SamePasswordTwice\_​ProducesDifferentHashes\_​...                                                  |
 | CA-20  | RNF-03              | Quando mais de 10 tentativas de login são feitas em um minuto, então as seguintes recebem 429.                                                                                                                       | Automático: Login\_​AfterTenAttemptsInAMinute\_​Returns429 |
-| CA-21  | RNF-06, RNF-07      | Quando se executa dotnet test, então os 58 testes passam. Quando se executa docker compose up --build, então a API responde em http://localhost:8080 e o banco está ativo.                                           | Automático e manual                                                                                                |
+| CA-21  | RNF-06, RNF-07      | Quando se executa dotnet test, então os 69 testes passam. Quando se executa docker compose up --build, então a API responde em http://localhost:8080 e o banco está ativo.                                           | Automático e manual                                                                                                |
+| CA-22  | RF-01, RF-14, RN-08 | Dado que já existe usuário, quando se tenta cadastrar sem token, então responde 401; como Attendant, 403; como Admin, 201 e o novo usuário é Attendant. Antes de qualquer usuário, o cadastro público está aberto e o primeiro vira Admin. | Automático: Register\_​AfterFirstUser\_​WithoutToken\_​Returns401; Register\_​AsAttendant\_​Returns403; Register\_​AsAdmin\_​CreatesAttendant; EmptySystem\_​RegistrationIsOpen\_​... |
+| CA-23  | RNF-17              | Quando se pede /api/tutors?page=1&pageSize=2, então vêm 2 itens e o total em X-Total-Count; pageSize 0 ou 101 responde 400. | Automático: List\_​WithPaging\_​...; List\_​WithInvalidPaging\_​Returns400 |
 
 ## 7.1 Critérios gerais de aceite do sistema
 
 - O projeto compila sem erros (dotnet build).
 
-- Todos os 58 testes automatizados passam (dotnet test).
+- Todos os 69 testes automatizados passam (dotnet test).
 
 - O comando docker compose up --build sobe a API e o banco PostgreSQL.
 

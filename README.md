@@ -13,7 +13,7 @@ Projeto da disciplina **Desenvolvimento de Sistemas** (CEUB), em dupla: **Gabrie
 | Banco de dados | PostgreSQL 17 em container Docker |
 | Autenticação | JWT Bearer · senhas com PBKDF2-HMAC-SHA256 (600 mil iterações, salt por usuário) |
 | Documentação | Swagger / OpenAPI (Swashbuckle) com comentários XML |
-| Testes | xUnit (58 testes: unidade + API ponta a ponta) + EF Core InMemory |
+| Testes | xUnit (69 testes: unidade + API ponta a ponta; ~85% de cobertura de linhas) + EF Core InMemory |
 | Containers | Dockerfile multi-stage + docker-compose |
 
 ## Arquitetura (Clean Architecture)
@@ -63,11 +63,19 @@ Acesse a URL exibida no console (por padrão http://localhost:5080/swagger).
 dotnet test
 ```
 
+Cobertura de linhas (sem contar o código gerado das migrations):
+
+```bash
+dotnet test --collect:"XPlat Code Coverage" --settings coverage.runsettings
+```
+
+Os testes não precisam de Docker: a API sobe em memória com banco EF InMemory. A restrição de agendamentos sobrepostos do PostgreSQL só existe no banco real, e foi verificada com requisições simultâneas contra um PostgreSQL de verdade (1 criado, os demais 409).
+
 ## Como usar a API
 
-Pela **tela web** (`/`): cadastre-se, faça login e use o painel (tutores, pets, serviços e agendamentos). Pelo Swagger/API:
+Pela **tela web** (`/`): no primeiro acesso, cadastre-se (você vira o Admin); depois faça login e use o painel (tutores, pets, serviços e agendamentos). O Admin cria os atendentes em **Área do Admin → Criar atendentes**. Pelo Swagger/API:
 
-1. `POST /api/auth/register` — cria um usuário. **O primeiro usuário cadastrado é Admin**; os demais são Attendant.
+1. `POST /api/auth/register` — **sem nenhum usuário no sistema**, qualquer pessoa cria o primeiro, que vira **Admin**. Depois disso, só um Admin autenticado cria novos usuários (sempre Attendant): sem token a resposta é 401 e, como atendente, 403. `GET /api/auth/status` informa se o cadastro público ainda está aberto.
 2. `POST /api/auth/login` — retorna o token JWT.
 3. No Swagger, clique em **Authorize** e cole o token.
 4. Cadastre um tutor → um pet → crie um agendamento.
@@ -78,7 +86,7 @@ O arquivo `requests.http` tem esse fluxo pronto (VS Code com a extensão REST Cl
 
 | Recurso | Endpoints | Permissão |
 |---|---|---|
-| Auth | `POST /api/auth/register`, `POST /api/auth/login` | Público (limitado a 10 req/min por IP) |
+| Auth | `GET /api/auth/status`, `POST /api/auth/register`, `POST /api/auth/login` | Público (limitado a 10 req/min por IP); o cadastro só é público para o 1º usuário, depois exige Admin |
 | Tutores | `GET/POST /api/tutors`, `GET/PUT/DELETE /api/tutors/{id}` | Logado · DELETE só Admin |
 | Pets | `GET/POST /api/pets`, `GET/PUT/DELETE /api/pets/{id}` | Logado · DELETE só Admin |
 | Serviços | `GET/POST /api/services`, `GET/PUT/DELETE /api/services/{id}` | Leitura: logado · escrita: Admin |
@@ -123,8 +131,22 @@ Todas as falhas retornam **Problem Details (RFC 7807)**:
 - [`docs/diagramas.md`](docs/diagramas.md) — Casos de uso, classes, ER e sequência
 - [`docs/planejamento.md`](docs/planejamento.md) — Cronograma e divisão de tarefas
 
-## Decisões e melhorias futuras
+## Banco de dados e migrations
 
-- O schema é criado com `EnsureCreated` para simplificar a execução; em produção, migrar para *migrations* do EF Core (`dotnet ef migrations add InitialCreate`).
-- O cadastro de usuários é aberto para facilitar a demonstração; em produção, restringir ao Admin.
-- Evoluções possíveis: paginação, refresh token, e-mail de lembrete de agendamento, front-end.
+O schema é versionado com *migrations* do EF Core (`src/PetShop.Infrastructure/Persistence/Migrations`) e aplicado automaticamente quando a API sobe. A migration `AddAppointmentOverlapConstraint` cria no PostgreSQL uma restrição `EXCLUDE USING gist` que impede dois agendamentos ativos sobrepostos para o mesmo pet, inclusive em requisições simultâneas (a API responde 409). Para criar uma nova migration:
+
+```bash
+dotnet ef migrations add NomeDaMudanca --project src/PetShop.Infrastructure
+```
+
+> Bancos criados por versões antigas (que usavam `EnsureCreated`) não têm o histórico de migrations. Em ambiente de desenvolvimento, o mais simples é recriar o volume: `docker compose down -v`.
+
+## Paginação
+
+As listagens (`/api/tutors`, `/api/pets`, `/api/services`, `/api/appointments`) aceitam `?page=1&pageSize=20` (`pageSize` de 1 a 100). O total de registros vem no cabeçalho `X-Total-Count`. Sem esses parâmetros, a API devolve todos os registros, como a tela web espera.
+
+## Decisões e limitações conhecidas
+
+- O primeiro cadastro é livre por definição (é assim que o Admin nasce): em uma instalação nova, quem cadastrar primeiro vira Admin. Em produção, faça o primeiro cadastro logo após subir o sistema.
+- O TLS deve terminar no servidor de borda/proxy; a API envia HSTS nas respostas HTTPS e cabeçalhos de segurança (CSP, X-Frame-Options, nosniff) em todas.
+- Evoluções possíveis: refresh token, e-mail de lembrete de agendamento, paginação na tela web, perfil para gerenciar/desativar usuários.

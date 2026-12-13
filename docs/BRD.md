@@ -39,7 +39,7 @@ Pet shops de pequeno porte costumam controlar clientes e horários em cadernos o
 | RN-05 | Serviço inativo não pode ser agendado. |
 | RN-06 | Apenas agendamentos com status Scheduled podem ser alterados, cancelados ou concluídos. |
 | RN-07 | Tutor com pets, pet com agendamentos e serviço com agendamentos não podem ser excluídos. |
-| RN-08 | O primeiro usuário do sistema é Admin; os demais são Attendant. |
+| RN-08 | O primeiro usuário do sistema é Admin; os demais são Attendant e só podem ser criados por um Admin. |
 | RN-09 | Somente Admin pode excluir registros e gerenciar o catálogo de serviços. |
 | RN-10 | A data de nascimento do pet não pode estar no futuro. |
 | RN-11 | E-mail de usuário é único. |

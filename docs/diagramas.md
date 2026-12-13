@@ -11,7 +11,7 @@ flowchart LR
     D -. herda .-> A
 
     subgraph Sistema[PetShop API]
-        UC1((Cadastrar-se))
+        UC1((Cadastrar primeiro Admin))
         UC2((Fazer login))
         UC3((Gerenciar tutores))
         UC4((Gerenciar pets))
@@ -20,6 +20,7 @@ flowchart LR
         UC7((Cancelar / concluir))
         UC8((Gerenciar catálogo de serviços))
         UC9((Excluir registros))
+        UC10((Criar atendentes))
     end
 
     V --> UC1
@@ -31,6 +32,7 @@ flowchart LR
     A --> UC7
     D --> UC8
     D --> UC9
+    D --> UC10
 ```
 
 ## 2. Diagrama de classes (domínio)

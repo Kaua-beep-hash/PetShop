@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { Button, Field } from '../components/ui.jsx';
 import Icon from '../components/icons.jsx';
 import logoMark from '../assets/logo-mark.png';
-import loginPets from '../assets/login-pets.jpg';
+import loginPets from '../assets/login-pets.webp';
 
 
 // Mostra o cadastro do primeiro Admin só enquanto o sistema está vazio; depois, apenas o login.
@@ -38,7 +38,7 @@ export default function AuthScreen({ onSignedIn }) {
 
   return (
     <main className="auth">
-      {/* Foto horizontal ocupando cerca de 70% da largura. Logo e título são texto real por cima dela. */}
+      {/* Foto vertical na altura da janela, sem recorte. Logo e título são texto real por cima dela. */}
       <section className="auth-art">
         <img className="art-photo" src={loginPets} alt="Uma mulher sorrindo com um cachorro e um gato em um parque verde, ao entardecer." />
         <div className="art-brand"><img className="brand-logo" src={logoMark} alt="" /> PetCare</div>

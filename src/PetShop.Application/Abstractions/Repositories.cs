@@ -1,3 +1,4 @@
+using PetShop.Application.Common;
 using PetShop.Domain.Entities;
 
 namespace PetShop.Application.Abstractions;
@@ -5,7 +6,8 @@ namespace PetShop.Application.Abstractions;
 public interface IRepository<T> where T : BaseEntity
 {
     Task<T?> GetByIdAsync(Guid id, CancellationToken ct = default);
-    Task<IReadOnlyList<T>> ListAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<T>> ListAsync(PageRequest? page = null, CancellationToken ct = default);
+    Task<int> CountAsync(CancellationToken ct = default);
     Task AddAsync(T entity, CancellationToken ct = default);
     void Remove(T entity);
     Task SaveChangesAsync(CancellationToken ct = default);

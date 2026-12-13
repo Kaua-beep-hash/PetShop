@@ -123,6 +123,43 @@ public class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task List_WithPaging_ReturnsPageAndTotalCountHeader()
+    {
+        for (var i = 0; i < 3; i++) await ApiFixture.CreateTutorAsync(api.Admin);
+
+        var response = await api.Admin.GetAsync("/api/tutors?page=1&pageSize=2");
+        var items = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var total = int.Parse(response.Headers.GetValues("X-Total-Count").Single());
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(2, items.GetArrayLength());
+        Assert.True(total >= 3);
+    }
+
+    [Fact]
+    public async Task List_WithoutPaging_ReturnsEverything()
+    {
+        for (var i = 0; i < 3; i++) await ApiFixture.CreateTutorAsync(api.Admin);
+
+        var response = await api.Admin.GetAsync("/api/tutors");
+        var items = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var total = int.Parse(response.Headers.GetValues("X-Total-Count").Single());
+
+        Assert.Equal(total, items.GetArrayLength());
+    }
+
+    [Theory]
+    [InlineData("page=0")]
+    [InlineData("pageSize=0")]
+    [InlineData("pageSize=101")]
+    public async Task List_WithInvalidPaging_Returns400(string query)
+    {
+        var response = await api.Admin.GetAsync("/api/tutors?" + query);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Login_WithWrongPassword_Returns401WithGenericMessage()
     {
         var response = await api.Anonymous.PostAsJsonAsync("/api/auth/login",

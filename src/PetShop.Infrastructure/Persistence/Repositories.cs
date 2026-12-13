@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using PetShop.Application.Abstractions;
+using PetShop.Application.Common;
 using PetShop.Domain.Entities;
 using PetShop.Domain.Enums;
 using PetShop.Domain.Exceptions;
@@ -14,8 +15,18 @@ public class EfRepository<T>(PetShopDbContext db) : IRepository<T> where T : Bas
     public virtual async Task<T?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         await db.Set<T>().FirstOrDefaultAsync(e => e.Id == id, ct);
 
-    public virtual async Task<IReadOnlyList<T>> ListAsync(CancellationToken ct = default) =>
-        await db.Set<T>().AsNoTracking().OrderBy(e => e.CreatedAtUtc).ToListAsync(ct);
+    /// <summary>Consulta base da listagem (ordenação e relacionamentos); as subclasses sobrescrevem.</summary>
+    protected virtual IQueryable<T> ListQuery() => db.Set<T>().AsNoTracking().OrderBy(e => e.CreatedAtUtc);
+
+    public async Task<IReadOnlyList<T>> ListAsync(PageRequest? page = null, CancellationToken ct = default)
+    {
+        var query = ListQuery();
+        if (page is not null)
+            query = query.Skip(page.Skip).Take(page.PageSize);
+        return await query.ToListAsync(ct);
+    }
+
+    public Task<int> CountAsync(CancellationToken ct = default) => db.Set<T>().CountAsync(ct);
 
     public async Task AddAsync(T entity, CancellationToken ct = default) =>
         await db.Set<T>().AddAsync(entity, ct);
@@ -55,8 +66,8 @@ public sealed class PetRepository(PetShopDbContext db) : EfRepository<Pet>(db), 
     public override async Task<Pet?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         await Db.Pets.Include(p => p.Tutor).FirstOrDefaultAsync(p => p.Id == id, ct);
 
-    public override async Task<IReadOnlyList<Pet>> ListAsync(CancellationToken ct = default) =>
-        await Db.Pets.AsNoTracking().Include(p => p.Tutor).OrderBy(p => p.Name).ToListAsync(ct);
+    protected override IQueryable<Pet> ListQuery() =>
+        Db.Pets.AsNoTracking().Include(p => p.Tutor).OrderBy(p => p.Name).ThenBy(p => p.Id);
 }
 
 public sealed class AppointmentRepository(PetShopDbContext db) : EfRepository<Appointment>(db), IAppointmentRepository
@@ -64,9 +75,9 @@ public sealed class AppointmentRepository(PetShopDbContext db) : EfRepository<Ap
     public override async Task<Appointment?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         await Db.Appointments.Include(a => a.Pet).Include(a => a.ServiceItem).FirstOrDefaultAsync(a => a.Id == id, ct);
 
-    public override async Task<IReadOnlyList<Appointment>> ListAsync(CancellationToken ct = default) =>
-        await Db.Appointments.AsNoTracking().Include(a => a.Pet).Include(a => a.ServiceItem)
-            .OrderBy(a => a.ScheduledAtUtc).ToListAsync(ct);
+    protected override IQueryable<Appointment> ListQuery() =>
+        Db.Appointments.AsNoTracking().Include(a => a.Pet).Include(a => a.ServiceItem)
+            .OrderBy(a => a.ScheduledAtUtc).ThenBy(a => a.Id);
 
     public Task<bool> HasConflictAsync(Guid petId, DateTime startUtc, DateTime endUtc, Guid? ignoreAppointmentId, CancellationToken ct = default) =>
         Db.Appointments.AnyAsync(a =>

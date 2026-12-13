@@ -16,8 +16,12 @@ public sealed class TutorsController(TutorService service) : ControllerBase
 {
     /// <summary>Lista todos os tutores.</summary>
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<TutorResponse>>> List(CancellationToken ct) =>
-        Ok(await service.ListAsync(ct));
+    public async Task<ActionResult<IReadOnlyList<TutorResponse>>> List([FromQuery] PageQuery query, CancellationToken ct)
+    {
+        var result = await service.ListAsync(query.ToRequest(), ct);
+        Response.Headers["X-Total-Count"] = result.TotalCount.ToString();
+        return Ok(result.Items);
+    }
 
     /// <summary>Busca um tutor pelo id.</summary>
     [HttpGet("{id:guid}")]

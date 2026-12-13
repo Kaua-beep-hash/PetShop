@@ -1,4 +1,5 @@
 using PetShop.Application.Abstractions;
+using PetShop.Application.Common;
 using PetShop.Application.Dtos;
 using PetShop.Domain.Entities;
 using PetShop.Domain.Exceptions;
@@ -7,8 +8,12 @@ namespace PetShop.Application.Services;
 
 public sealed class TutorService(ITutorRepository tutors)
 {
-    public async Task<IReadOnlyList<TutorResponse>> ListAsync(CancellationToken ct = default) =>
-        (await tutors.ListAsync(ct)).Select(t => t.ToResponse()).ToList();
+    public async Task<PagedList<TutorResponse>> ListAsync(PageRequest? page = null, CancellationToken ct = default)
+    {
+        var items = (await tutors.ListAsync(page, ct)).Select(t => t.ToResponse()).ToList();
+        var total = page is null ? items.Count : await tutors.CountAsync(ct);
+        return new PagedList<TutorResponse>(items, total);
+    }
 
     public async Task<TutorResponse> GetAsync(Guid id, CancellationToken ct = default) =>
         (await FindAsync(id, ct)).ToResponse();

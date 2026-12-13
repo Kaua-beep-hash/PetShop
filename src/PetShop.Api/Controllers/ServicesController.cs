@@ -16,8 +16,12 @@ public sealed class ServicesController(ServiceItemService service) : ControllerB
 {
     /// <summary>Lista todos os serviços.</summary>
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ServiceItemResponse>>> List(CancellationToken ct) =>
-        Ok(await service.ListAsync(ct));
+    public async Task<ActionResult<IReadOnlyList<ServiceItemResponse>>> List([FromQuery] PageQuery query, CancellationToken ct)
+    {
+        var result = await service.ListAsync(query.ToRequest(), ct);
+        Response.Headers["X-Total-Count"] = result.TotalCount.ToString();
+        return Ok(result.Items);
+    }
 
     /// <summary>Busca um serviço pelo id.</summary>
     [HttpGet("{id:guid}")]

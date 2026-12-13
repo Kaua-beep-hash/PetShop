@@ -12,8 +12,12 @@ public sealed class AppointmentService(
     IRepository<ServiceItem> services,
     TimeProvider clock)
 {
-    public async Task<IReadOnlyList<AppointmentResponse>> ListAsync(CancellationToken ct = default) =>
-        (await appointments.ListAsync(ct)).Select(a => a.ToResponse()).ToList();
+    public async Task<PagedList<AppointmentResponse>> ListAsync(PageRequest? page = null, CancellationToken ct = default)
+    {
+        var items = (await appointments.ListAsync(page, ct)).Select(a => a.ToResponse()).ToList();
+        var total = page is null ? items.Count : await appointments.CountAsync(ct);
+        return new PagedList<AppointmentResponse>(items, total);
+    }
 
     public async Task<AppointmentResponse> GetAsync(Guid id, CancellationToken ct = default) =>
         (await FindAsync(id, ct)).ToResponse();

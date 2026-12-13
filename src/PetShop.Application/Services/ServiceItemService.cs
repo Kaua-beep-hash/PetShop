@@ -1,4 +1,5 @@
 using PetShop.Application.Abstractions;
+using PetShop.Application.Common;
 using PetShop.Application.Dtos;
 using PetShop.Domain.Entities;
 using PetShop.Domain.Exceptions;
@@ -7,8 +8,12 @@ namespace PetShop.Application.Services;
 
 public sealed class ServiceItemService(IRepository<ServiceItem> services, IAppointmentRepository appointments)
 {
-    public async Task<IReadOnlyList<ServiceItemResponse>> ListAsync(CancellationToken ct = default) =>
-        (await services.ListAsync(ct)).Select(s => s.ToResponse()).ToList();
+    public async Task<PagedList<ServiceItemResponse>> ListAsync(PageRequest? page = null, CancellationToken ct = default)
+    {
+        var items = (await services.ListAsync(page, ct)).Select(s => s.ToResponse()).ToList();
+        var total = page is null ? items.Count : await services.CountAsync(ct);
+        return new PagedList<ServiceItemResponse>(items, total);
+    }
 
     public async Task<ServiceItemResponse> GetAsync(Guid id, CancellationToken ct = default) =>
         (await FindAsync(id, ct)).ToResponse();

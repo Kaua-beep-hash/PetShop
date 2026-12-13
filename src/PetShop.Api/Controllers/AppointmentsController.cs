@@ -16,8 +16,12 @@ public sealed class AppointmentsController(AppointmentService service) : Control
 {
     /// <summary>Lista os agendamentos, ordenados por data.</summary>
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<AppointmentResponse>>> List(CancellationToken ct) =>
-        Ok(await service.ListAsync(ct));
+    public async Task<ActionResult<IReadOnlyList<AppointmentResponse>>> List([FromQuery] PageQuery query, CancellationToken ct)
+    {
+        var result = await service.ListAsync(query.ToRequest(), ct);
+        Response.Headers["X-Total-Count"] = result.TotalCount.ToString();
+        return Ok(result.Items);
+    }
 
     /// <summary>Busca um agendamento pelo id.</summary>
     [HttpGet("{id:guid}")]

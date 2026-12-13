@@ -103,15 +103,37 @@
 .toast-err { color: var(--bad); }
 .toast-ok { color: var(--ok); }
 
-/* ---------- Telas de login / primeiro acesso ---------- */
-.auth { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
-.auth-card { width: min(440px, 100%); padding: 34px 30px; display: grid; gap: 18px; }
-.auth-card .brand { padding: 0; justify-content: center; }
-.auth-card { text-align: center; }
-.auth-card .field, .auth-card .error { text-align: left; } /* campos continuam alinhados à esquerda */
+/* ---------- Tela de login: ilustração à esquerda, card de vidro à direita ---------- */
+.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; padding: 20px; align-items: center; }
+.auth-art { align-self: stretch; position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--bg-2) 55%, var(--bg-1) 100%); box-shadow: var(--glass-shadow); }
+.auth-art .brand { position: absolute; top: 22px; left: 26px; z-index: 1; }
+.scene { flex: 1; width: 100%; min-height: 0; display: block; }
+/* A frente da colina e o rodapé usam a mesma cor, então a ilustração continua no texto sem emenda. */
+.scene .hill-front { fill: var(--brand-strong); }
+.scene .hill-back { fill: var(--hill-back); }
+.scene .sun { fill: var(--accent); }
+.scene .sun-glow { fill: var(--accent-soft); opacity: 0.7; }
+.scene .cloud { fill: #fff; opacity: 0.75; }
+.scene .pet { fill: var(--ink); }
+.scene .tail { fill: none; stroke: var(--ink); stroke-linecap: round; }
+.scene .paw { fill: var(--accent); opacity: 0.85; }
+.art-foot { margin-top: -1px; background: var(--brand-strong); color: #fff; padding: 4px 34px 40px; }
+.art-foot h2 { font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.08; max-width: 12ch; }
+.art-foot em { font-style: normal; color: var(--accent); } /* amarelo sobre verde-petróleo: contraste ~5:1 */
+
+.auth-card { width: min(440px, 100%); justify-self: center; padding: 34px 30px; display: grid; gap: 18px; text-align: center; }
+.auth-card .brand { padding: 0; justify-content: center; display: none; } /* no desktop o logo fica na ilustração */
 .auth-card h1 { font-size: 1.8rem; }
 .auth-card p { margin: 0; color: var(--ink-soft); }
+.auth-card .field, .auth-card .error { text-align: left; } /* campos continuam alinhados à esquerda */
 .error, .auth-card p.error { color: var(--bad); font-weight: 600; margin: 0; }
+.error-box { padding: 10px 14px; border-radius: var(--radius-sm); background: var(--bad-bg); border: 1px solid rgba(163, 36, 58, 0.3); }
+
+/* Campo com ícone dentro: o ícone fica sobre o input e o texto ganha um recuo à esquerda. */
+.input-icon { position: relative; display: block; }
+.input-icon svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-soft); pointer-events: none; }
+.input-icon input { padding-left: 44px; }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 1100px) { .grid-dash { grid-template-columns: 1fr; } }
@@ -129,4 +151,11 @@
   .row { flex-wrap: wrap; }
   .row-actions { width: 100%; justify-content: flex-start; }
   .topbar h1 { font-size: 1.4rem; }
+}
+
+/* Até 768px a ilustração some e fica só o card centralizado (com o logo dentro dele). */
+@media (max-width: 768px) {
+  .auth { grid-template-columns: 1fr; place-items: center; }
+  .auth-art { display: none; }
+  .auth-card .brand { display: flex; }
 }

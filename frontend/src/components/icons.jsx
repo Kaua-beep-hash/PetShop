@@ -14,6 +14,8 @@ const PATHS = {
   clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4v4.5l3 2',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6',
   menu: 'M4 7h16M4 12h16M4 17h16',
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
 };
 
 export default function Icon({ name, size = 20, className = '' }) {

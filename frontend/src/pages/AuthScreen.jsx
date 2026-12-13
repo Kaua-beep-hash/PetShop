@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { Button, Field } from '../components/ui.jsx';
 import Icon from '../components/icons.jsx';
-import loginPets from '../assets/login-pets.jpg';
+import loginPets from '../assets/login-pets.webp';
 
 
 // Mostra o cadastro do primeiro Admin só enquanto o sistema está vazio; depois, apenas o login.
@@ -37,13 +37,9 @@ export default function AuthScreen({ onSignedIn }) {
 
   return (
     <main className="auth">
-      <section className="auth-art" aria-hidden="true">
-        <div className="brand"><span className="brand-mark"><Icon name="paw" /></span> PetCare</div>
-        {/* Foto decorativa (alt vazio): o texto ao lado já diz tudo que importa. */}
-        <img className="art-photo" src={loginPets} alt="" />
-        <div className="art-foot"><h2>Cuidando de quem você <em>ama</em></h2></div>
-      </section>
-      <form className="auth-card glass form" onSubmit={submit}>
+      {/* A imagem já traz logo, título e moldura. Fica inteira, sem recorte, na proporção original (máxima nitidez). */}
+      <img className="auth-art" src={loginPets} alt="Uma mulher sorrindo com um cachorro e um gato em um campo verde. Cuidando de quem você ama." />
+      <form className="auth-form form" onSubmit={submit}>
         <div className="brand">
           <span className="brand-mark"><Icon name="paw" /></span> PetCare
         </div>
@@ -51,25 +47,25 @@ export default function AuthScreen({ onSignedIn }) {
           <p>Conectando à API…</p>
         ) : (
           <>
-            <div>
+            <div className="auth-head">
               <h1>{open ? 'Crie o primeiro Admin' : 'Bem-vindo de volta'}</h1>
               <p>{open ? 'O sistema está vazio. Quem se cadastra agora vira Admin e depois cria os atendentes.' : 'Entre para ver a agenda do dia.'}</p>
             </div>
             {open && (
               <Field label="Nome">
                 <span className="input-icon"><Icon name="user" size={18} />
-                  <input value={form.name} onChange={set('name')} required minLength={2} maxLength={100} autoComplete="name" />
+                  <input placeholder="Seu nome" value={form.name} onChange={set('name')} required minLength={2} maxLength={100} autoComplete="name" />
                 </span>
               </Field>
             )}
             <Field label="E-mail">
               <span className="input-icon"><Icon name="mail" size={18} />
-                <input type="email" value={form.email} onChange={set('email')} required autoComplete="username" />
+                <input type="email" placeholder="seunome@email.com" value={form.email} onChange={set('email')} required autoComplete="username" />
               </span>
             </Field>
             <Field label="Senha" hint={open ? 'De 8 a 128 caracteres, com ao menos uma letra e um número.' : undefined}>
               <span className="input-icon"><Icon name="lock" size={18} />
-                <input type="password" value={form.password} onChange={set('password')} required maxLength={128} autoComplete={open ? 'new-password' : 'current-password'} />
+                <input type="password" placeholder="Sua senha" value={form.password} onChange={set('password')} required maxLength={128} autoComplete={open ? 'new-password' : 'current-password'} />
               </span>
             </Field>
             {error && <p className="error error-box" role="alert">{error}</p>}

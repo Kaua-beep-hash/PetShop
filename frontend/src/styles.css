@@ -103,26 +103,27 @@
 .toast-err { color: var(--bad); }
 .toast-ok { color: var(--ok); }
 
-/* ---------- Tela de login: ilustração à esquerda, card de vidro à direita ---------- */
-.auth { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; padding: 20px; align-items: center; }
-.auth-art { align-self: stretch; position: relative; overflow: hidden; border-radius: var(--radius-lg); min-height: 520px; box-shadow: var(--glass-shadow); background: var(--brand-strong); }
-/* A foto preenche o painel; object-position mantém a mulher, o cachorro e o gato no quadro ao cortar. */
-.art-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-/* Degradês escuros (verde-petróleo) em cima e embaixo: garantem contraste do logo e do título sobre a foto. */
-.auth-art::before, .auth-art::after { content: ''; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
-.auth-art::before { top: 0; height: 130px; background: linear-gradient(180deg, rgba(11, 46, 51, 0.72), transparent); }
-.auth-art::after { bottom: 0; height: 46%; background: linear-gradient(0deg, rgba(11, 46, 51, 0.88), transparent); }
-.auth-art .brand { position: absolute; top: 22px; left: 26px; z-index: 2; color: #fff; }
-.art-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; color: #fff; padding: 0 34px 38px; }
-.art-foot h2 { font-size: clamp(1.8rem, 3.2vw, 2.8rem); line-height: 1.08; max-width: 12ch; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35); }
-.art-foot em { font-style: normal; color: var(--accent); } /* amarelo sobre o degradê escuro: contraste alto */
+/* ---------- Tela de login: imagem inteira à esquerda, formulário solto no fundo à direita ---------- */
+.auth { min-height: 100vh; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; padding: 20px; align-items: center; }
+/* A imagem (735x1408) nunca é cortada nem esticada: a altura acompanha a janela e a largura segue a
+   proporção original. Sem recorte, todos os pixels da foto são aproveitados. */
+.auth-art { display: block; height: calc(100vh - 40px); width: auto; max-width: 48vw; object-fit: contain; border-radius: var(--radius-lg); box-shadow: var(--glass-shadow); }
 
-.auth-card { width: min(440px, 100%); justify-self: center; padding: 34px 30px; display: grid; gap: 18px; text-align: center; }
-.auth-card .brand { padding: 0; justify-content: center; display: none; } /* no desktop o logo fica na ilustração */
-.auth-card h1 { font-size: 1.8rem; }
-.auth-card p { margin: 0; color: var(--ink-soft); }
-.auth-card .field, .auth-card .error { text-align: left; } /* campos continuam alinhados à esquerda */
-.error, .auth-card p.error { color: var(--bad); font-weight: 600; margin: 0; }
+/* Formulário direto sobre o fundo, sem cartão. */
+.auth-form { width: min(440px, 100%); justify-self: center; gap: 16px; text-align: left; }
+.auth-form .brand { padding: 0; display: none; } /* no desktop o logo já está na imagem */
+.auth-head { display: grid; gap: 6px; margin-bottom: 6px; }
+.auth-form h1 { font-size: clamp(2.3rem, 4.2vw, 3.4rem); line-height: 1.02; }
+.auth-form p { margin: 0; color: var(--ink); font-weight: 700; font-size: 0.95rem; }
+/* Os rótulos continuam para leitores de tela, mas o visual usa só o texto de exemplo do campo. */
+.auth-form .field > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.auth-form .field input { height: 52px; border-radius: 14px; background: rgba(255, 255, 255, 0.7); border-color: rgba(11, 95, 88, 0.25); }
+.auth-form .field input::placeholder { color: var(--ink-soft); }
+.auth-form .field small { font-weight: 500; }
+/* Botão com degradê do verde-petróleo ao verde-água do fundo, como o botão da referência. */
+.auth-form .btn-primary { height: 52px; font-size: 1rem; background: linear-gradient(90deg, var(--brand-strong), var(--blob-a)); }
+.auth-form .btn-primary:hover:not(:disabled) { background: linear-gradient(90deg, var(--ink), var(--brand)); }
+.error, .auth-form p.error { color: var(--bad); font-weight: 600; margin: 0; }
 .error-box { padding: 10px 14px; border-radius: var(--radius-sm); background: var(--bad-bg); border: 1px solid rgba(163, 36, 58, 0.3); }
 
 /* Campo com ícone dentro: o ícone fica sobre o input e o texto ganha um recuo à esquerda. */
@@ -148,9 +149,9 @@
   .topbar h1 { font-size: 1.4rem; }
 }
 
-/* Até 768px a ilustração some e fica só o card centralizado (com o logo dentro dele). */
+/* Até 768px a imagem some e o formulário ocupa a tela (com o logo no topo). */
 @media (max-width: 768px) {
   .auth { grid-template-columns: 1fr; place-items: center; }
   .auth-art { display: none; }
-  .auth-card .brand { display: flex; }
+  .auth-form .brand { display: flex; }
 }

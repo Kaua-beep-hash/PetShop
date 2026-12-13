@@ -44,7 +44,7 @@ docker compose up --build
 
 Acesse a **tela de login em http://localhost:8080/** e a documentação em **http://localhost:8080/swagger**. O schema do banco e alguns serviços iniciais (Banho, Tosa, Consulta) são criados automaticamente.
 
-Para trocar senhas/chaves, copie `.env.example` para `.env` e ajuste.
+Para trocar senhas/chaves, copie `.env.example` para `.env` e ajuste. **Sem o `.env`, a API sobe com a chave JWT e a senha do banco de demonstração (públicas neste repositório)**; a API registra um aviso no log nesse caso. Use sempre um `.env` antes de expor o sistema fora da sua máquina. A porta do banco (5432) só é publicada em `127.0.0.1`.
 
 ### Opção 2 — API local + banco em Docker
 

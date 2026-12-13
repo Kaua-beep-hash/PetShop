@@ -106,6 +106,10 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
+// A chave padrão do docker-compose é pública (está no repositório): serve só para demonstração.
+if (jwt.Key.StartsWith("troque-esta-chave", StringComparison.Ordinal))
+    app.Logger.LogWarning("Jwt:Key está com o valor padrão de demonstração. Defina JWT_KEY no arquivo .env antes de expor a API.");
+
 app.UseExceptionHandler();
 app.UseDefaultFiles();
 app.UseStaticFiles();

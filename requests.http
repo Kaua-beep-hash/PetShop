@@ -30,6 +30,33 @@ Content-Type: application/json
 
 { "name": "Thor", "species": "Dog", "breed": "Labrador", "tutorId": "{{tutor.response.body.id}}" }
 
-### 5) Listar serviços (pegue um id)
+### 5) Listar serviços (copie um id para o passo 6)
+# @name services
 GET {{host}}/api/services
 Authorization: Bearer {{token}}
+
+### 6) Criar agendamento (ajuste a data: precisa ser futura, em UTC)
+# @name appointment
+POST {{host}}/api/appointments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "petId": "{{pet.response.body.id}}", "serviceItemId": "{{services.response.body.$[0].id}}", "scheduledAtUtc": "2030-01-15T14:00:00Z", "notes": "Primeira visita" }
+
+### 7) Reagendar
+PUT {{host}}/api/appointments/{{appointment.response.body.id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "petId": "{{pet.response.body.id}}", "serviceItemId": "{{services.response.body.$[0].id}}", "scheduledAtUtc": "2030-01-15T16:00:00Z" }
+
+### 8) Cancelar
+POST {{host}}/api/appointments/{{appointment.response.body.id}}/cancel
+Authorization: Bearer {{token}}
+
+### 9) Criar serviço (somente Admin)
+POST {{host}}/api/services
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Hidratação", "description": "Hidratação de pelagem", "price": 40.00, "durationMinutes": 30, "active": true }

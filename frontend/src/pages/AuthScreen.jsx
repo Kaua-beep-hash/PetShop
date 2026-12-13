@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { Button, Field } from '../components/ui.jsx';
 import Icon from '../components/icons.jsx';
-import loginPets from '../assets/login-pets.webp';
+import logoMark from '../assets/logo-mark.png';
+import loginPets from '../assets/login-pets.jpg';
 
 
 // Mostra o cadastro do primeiro Admin só enquanto o sistema está vazio; depois, apenas o login.
@@ -41,7 +42,7 @@ export default function AuthScreen({ onSignedIn }) {
       <img className="auth-art" src={loginPets} alt="Uma mulher sorrindo com um cachorro e um gato em um campo verde. Cuidando de quem você ama." />
       <form className="auth-form form" onSubmit={submit}>
         <div className="brand">
-          <span className="brand-mark"><Icon name="paw" /></span> PetCare
+          <img className="brand-logo" src={logoMark} alt="" /> PetCare
         </div>
         {open === null ? (
           <p>Conectando à API…</p>

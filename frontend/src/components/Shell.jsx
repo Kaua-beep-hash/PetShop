@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Icon from './icons.jsx';
+import logoMark from '../assets/logo-mark.png';
 import { initials } from '../format.js';
 import Dashboard from '../pages/Dashboard.jsx';
 import Pets from '../pages/Pets.jsx';
@@ -34,7 +35,7 @@ export default function Shell({ user, onLogout }) {
   return (
     <div className="shell">
       <aside className={`sidebar glass ${menuOpen ? 'open' : ''}`}>
-        <div className="brand"><span className="brand-mark"><Icon name="paw" /></span> PetCare</div>
+        <div className="brand"><img className="brand-logo" src={logoMark} alt="" /> PetCare</div>
         <nav className="nav" aria-label="Principal">
           {routes.map((r) => (
             <a key={r.id} href={`#/${r.id}`} aria-current={r.id === route.id ? 'page' : undefined}>

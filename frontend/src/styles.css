@@ -4,7 +4,7 @@
 .shell { display: grid; grid-template-columns: 250px 1fr; gap: 20px; padding: 20px; min-height: 100vh; }
 .sidebar { position: sticky; top: 20px; height: calc(100vh - 40px); display: flex; flex-direction: column; padding: 22px 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font: 700 1.25rem var(--font-display); padding: 0 8px 22px; }
-.brand-mark { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--brand); color: #fff; }
+.brand-logo { width: 40px; height: 40px; flex: none; }
 .nav { display: flex; flex-direction: column; gap: 6px; }
 .nav a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: var(--radius-sm); color: var(--ink-soft); text-decoration: none; font-weight: 600; }
 .nav a:hover { background: rgba(255, 255, 255, 0.55); color: var(--ink); }

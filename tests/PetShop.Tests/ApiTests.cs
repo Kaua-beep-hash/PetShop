@@ -170,6 +170,43 @@ public class ApiTests(ApiFixture api) : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task Register_AfterFirstUser_WithoutToken_Returns401()
+    {
+        var response = await api.Anonymous.PostAsJsonAsync("/api/auth/register",
+            new { name = "Intruso", email = "intruso@petshop.test", password = "Senha@123" });
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Register_AsAttendant_Returns403()
+    {
+        var response = await api.Attendant.PostAsJsonAsync("/api/auth/register",
+            new { name = "Outro", email = "outro@petshop.test", password = "Senha@123" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Register_AsAdmin_CreatesAttendant()
+    {
+        var response = await api.Admin.PostAsJsonAsync("/api/auth/register",
+            new { name = "Nova Atendente", email = "nova@petshop.test", password = "Senha@123" });
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal("Attendant", body.GetProperty("role").GetString());
+    }
+
+    [Fact]
+    public async Task RegistrationStatus_IsClosedOnceThereIsAUser()
+    {
+        var body = await api.Anonymous.GetFromJsonAsync<JsonElement>("/api/auth/status");
+
+        Assert.False(body.GetProperty("registrationOpen").GetBoolean());
+    }
+
+    [Fact]
     public async Task Login_WithWrongPassword_Returns401WithGenericMessage()
     {
         var response = await api.Anonymous.PostAsJsonAsync("/api/auth/login",

@@ -26,6 +26,8 @@ public sealed record LoginRequest
     public string Password { get; init; } = string.Empty;
 }
 
+public sealed record RegistrationStatus(bool RegistrationOpen);
+
 public sealed record AuthResponse(string Token, DateTime ExpiresAtUtc, string Name, string Email, string Role);
 
 // ---------- Tutor ----------

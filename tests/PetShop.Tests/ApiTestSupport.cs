@@ -40,7 +40,7 @@ public sealed class ApiFixture : IAsyncLifetime
     {
         Anonymous = Factory.CreateClient();
         Admin = await RegisterAsync("admin@petshop.test");        // o primeiro cadastro vira Admin
-        Attendant = await RegisterAsync("atendente@petshop.test");
+        Attendant = await RegisterAsync("atendente@petshop.test", Admin);   // só o Admin cria novos usuários
     }
 
     public Task DisposeAsync()
@@ -51,9 +51,9 @@ public sealed class ApiFixture : IAsyncLifetime
         return Factory.DisposeAsync().AsTask();
     }
 
-    private async Task<HttpClient> RegisterAsync(string email)
+    private async Task<HttpClient> RegisterAsync(string email, HttpClient? requester = null)
     {
-        var response = await Anonymous.PostAsJsonAsync("/api/auth/register",
+        var response = await (requester ?? Anonymous).PostAsJsonAsync("/api/auth/register",
             new { name = "Usuário de teste", email, password = "Senha@123" });
         response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();

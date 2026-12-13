@@ -34,6 +34,9 @@ public sealed class AuthService(IUserRepository users, IPasswordHasher hasher, I
         return BuildResponse(user);
     }
 
+    /// <summary>Indica se ainda não há usuários (o cadastro público só existe para criar o primeiro Admin).</summary>
+    public async Task<bool> IsRegistrationOpenAsync(CancellationToken ct = default) => !await users.AnyAsync(ct);
+
     public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
     {
         var user = await users.GetByEmailAsync(Normalize(request.Email), ct);

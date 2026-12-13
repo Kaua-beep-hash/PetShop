@@ -127,7 +127,11 @@ app.MapGet("/health", () => Results.Ok(new { status = "healthy" })).AllowAnonymo
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<PetShopDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    // PostgreSQL: aplica as migrations (schema versionado). Banco em memória (testes) não suporta migrations.
+    if (db.Database.IsRelational())
+        await db.Database.MigrateAsync();
+    else
+        await db.Database.EnsureCreatedAsync();
     await DbSeeder.SeedAsync(db);
 }
 

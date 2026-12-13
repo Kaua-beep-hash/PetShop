@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using PetShop.Application.Abstractions;
 using PetShop.Domain.Entities;
 using PetShop.Domain.Enums;
+using PetShop.Domain.Exceptions;
 
 namespace PetShop.Infrastructure.Persistence;
 
@@ -20,7 +22,18 @@ public class EfRepository<T>(PetShopDbContext db) : IRepository<T> where T : Bas
 
     public void Remove(T entity) => db.Set<T>().Remove(entity);
 
-    public Task SaveChangesAsync(CancellationToken ct = default) => db.SaveChangesAsync(ct);
+    public async Task SaveChangesAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (Exception ex) when (DatabaseConflict.Describe(ex) is { } message)
+        {
+            // Traduz erros do PostgreSQL (restrições e concorrência) para uma exceção do domínio (HTTP 409).
+            throw new ConflictException(message);
+        }
+    }
 }
 
 public sealed class UserRepository(PetShopDbContext db) : EfRepository<User>(db), IUserRepository
@@ -68,4 +81,29 @@ public sealed class AppointmentRepository(PetShopDbContext db) : EfRepository<Ap
 
     public Task<bool> AnyForServiceAsync(Guid serviceItemId, CancellationToken ct = default) =>
         Db.Appointments.AnyAsync(a => a.ServiceItemId == serviceItemId, ct);
+}
+
+/// <summary>Identifica erros do PostgreSQL que significam "outra operação ocupou este dado/horário".</summary>
+internal static class DatabaseConflict
+{
+    public static string? Describe(Exception exception)
+    {
+        for (var e = exception; e is not null; e = e.InnerException)
+        {
+            if (e is DbUpdateConcurrencyException)
+                return "Outra operação alterou estes dados ao mesmo tempo. Tente novamente.";
+
+            if (e is PostgresException pg)
+                return pg.SqlState switch
+                {
+                    PostgresErrorCodes.ExclusionViolation => "O pet já possui outro agendamento que coincide com este horário.",
+                    PostgresErrorCodes.UniqueViolation => "Já existe um registro com estes dados.",
+                    PostgresErrorCodes.DeadlockDetected or PostgresErrorCodes.SerializationFailure =>
+                        "Outra operação alterou estes dados ao mesmo tempo. Tente novamente.",
+                    _ => null
+                };
+        }
+
+        return null;
+    }
 }

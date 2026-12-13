@@ -19,7 +19,7 @@
 .topbar { display: flex; align-items: center; gap: 16px; }
 .topbar h1 { font-size: 1.7rem; }
 .topbar p { margin: 0; color: var(--ink-soft); }
-.menu-btn { display: none; }
+.icon-btn.menu-btn { display: none; } /* só aparece no celular (ver @media) */
 .search { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; width: min(340px, 40vw); color: var(--ink-soft); }
 .search input { border: 0; background: transparent; font: inherit; color: var(--ink); width: 100%; outline: none; }
 .search:focus-within { outline: 3px solid var(--brand); }
@@ -29,6 +29,7 @@
 .card { padding: 22px; }
 .card > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .card h2 { font-size: 1.1rem; }
+.card a { color: var(--brand-strong); font-weight: 600; }
 .grid { display: grid; gap: 20px; }
 .grid-dash { grid-template-columns: 1.6fr 1fr; }
 .grid-cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
@@ -108,7 +109,7 @@
 .auth-card .brand { padding: 0; }
 .auth-card h1 { font-size: 1.8rem; }
 .auth-card p { margin: 0; color: var(--ink-soft); }
-.error { color: var(--bad); font-weight: 600; margin: 0; }
+.error, .auth-card p.error { color: var(--bad); font-weight: 600; margin: 0; }
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 1100px) { .grid-dash { grid-template-columns: 1fr; } }
@@ -117,7 +118,7 @@
   /* No celular a sidebar vira uma gaveta que abre pelo botão de menu. */
   .sidebar { position: fixed; z-index: 15; inset: 12px auto 12px 12px; width: 260px; height: auto; transform: translateX(-120%); transition: transform 0.2s; }
   .sidebar.open { transform: none; }
-  .menu-btn { display: grid; }
+  .icon-btn.menu-btn { display: grid; }
   .search { display: none; }
   .hero { grid-template-columns: 1fr; }
   .halo { display: none; }

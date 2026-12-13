@@ -8,6 +8,10 @@ namespace PetShop.Application.Services;
 
 public sealed class AuthService(IUserRepository users, IPasswordHasher hasher, ITokenService tokens)
 {
+    // Hash PBKDF2 (600 mil iterações) de uma senha que ninguém usa; serve só para igualar o tempo do login.
+    private const string DummyHash =
+        "pbkdf2-sha256$600000$H4RHG6NbPJ+asnQjhU3PEw==$i06cEWXGYWpD2upmyxE4WbvRSbkV8Vb/Q/jxnvZ1qxE=";
+
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
     {
         var email = Normalize(request.Email);
@@ -33,7 +37,12 @@ public sealed class AuthService(IUserRepository users, IPasswordHasher hasher, I
     public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
     {
         var user = await users.GetByEmailAsync(Normalize(request.Email), ct);
-        if (user is null || !hasher.Verify(request.Password, user.PasswordHash))
+
+        // Mesmo sem usuário, verifica contra um hash descartável: o tempo de resposta
+        // fica igual e não revela se o e-mail está cadastrado.
+        var storedHash = user?.PasswordHash ?? DummyHash;
+        var passwordOk = hasher.Verify(request.Password, storedHash);
+        if (user is null || !passwordOk)
             throw new InvalidCredentialsException();
 
         return BuildResponse(user);

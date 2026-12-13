@@ -59,8 +59,8 @@ export function Field({ label, hint, children }) {
   );
 }
 
-export const Button = ({ variant = 'primary', icon, children, ...props }) => (
-  <button className={`btn btn-${variant}`} {...props}>
+export const Button = ({ variant = 'primary', icon, className = '', children, ...props }) => (
+  <button className={`btn btn-${variant} ${className}`} {...props}>
     {icon && <Icon name={icon} size={18} />}
     {children}
   </button>

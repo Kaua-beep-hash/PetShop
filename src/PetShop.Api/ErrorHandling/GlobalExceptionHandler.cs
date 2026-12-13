@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PetShop.Domain.Exceptions;
 
 namespace PetShop.Api.ErrorHandling;
@@ -17,6 +18,8 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Recurso não encontrado"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflito de dados"),
+            // Corrida entre duas requisições (ex.: mesmo e-mail cadastrado ao mesmo tempo) barrada pelo banco.
+            DbUpdateException => (StatusCodes.Status409Conflict, "Conflito de dados"),
             BusinessRuleException => (StatusCodes.Status422UnprocessableEntity, "Regra de negócio violada"),
             InvalidCredentialsException => (StatusCodes.Status401Unauthorized, "Não autenticado"),
             _ => (StatusCodes.Status500InternalServerError, "Erro interno do servidor")
@@ -35,9 +38,14 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
             {
                 Status = status,
                 Title = title,
-                Detail = status == StatusCodes.Status500InternalServerError
-                    ? "Ocorreu um erro inesperado. Tente novamente mais tarde."
-                    : exception.Message
+                Detail = exception switch
+                {
+                    // Nunca devolve a mensagem do banco ao cliente.
+                    DbUpdateException => "Outra operação alterou estes dados ao mesmo tempo. Tente novamente.",
+                    _ when status == StatusCodes.Status500InternalServerError =>
+                        "Ocorreu um erro inesperado. Tente novamente mais tarde.",
+                    _ => exception.Message
+                }
             }
         });
     }

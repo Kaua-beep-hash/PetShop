@@ -57,6 +57,34 @@ dotnet run --project src/PetShop.Api
 
 Acesse a URL exibida no console (por padrão http://localhost:5080/swagger).
 
+### Interface React (pasta `frontend/`)
+
+Interface nova em React + Vite com CSS puro, no estilo "vidro" (glassmorphism). Ela usa a mesma API; a interface embutida em `wwwroot` (porta 8080) continua funcionando.
+
+**Com Docker** (API, banco e interface juntos):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+```
+
+Abra <http://localhost:5173>. Na primeira execução o contêiner instala as dependências (leva um minuto).
+
+**Sem Docker para o front** (precisa de Node 20+, com a API já no ar em `http://localhost:8080`):
+
+```bash
+cd frontend
+cp .env.example .env.local   # opcional: VITE_API_URL (padrão http://localhost:8080)
+npm install
+npm run dev
+```
+
+Pontos importantes:
+
+- **Telas:** login, cadastro do primeiro Admin (só aparece com o sistema vazio), painel, pets e tutores, agendamentos e atendentes (só Admin). O menu e as ações mudam conforme o perfil (Admin ou Atendente). A API não tem perfil de cliente nem endpoints de loja, nutrição ou comunidade, então essas telas ficaram de fora. O catálogo de serviços é só consultado: para criá-lo, use a interface embutida ou o Swagger.
+- **CORS:** a API vem com CORS desligado. O `docker-compose.dev.yml` liga apenas para `http://localhost:5173` (variável `Cors__AllowedOrigins__0`). Para outra origem, defina essa variável; nunca use `*`.
+- **Sessão:** o token fica em `sessionStorage` (some ao fechar a aba). Resposta 401 volta ao login; 409 mostra a mensagem da API.
+- **Tema:** cores, blur e raios ficam em `frontend/src/theme.css`.
+
 ### Testes
 
 ```bash

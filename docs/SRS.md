@@ -6,7 +6,7 @@ Disciplina: Desenvolvimento de Sistemas · Projeto Final
 
 *Software Requirements Specification (SRS)*
 
-**Pawfect Care**
+**PetCare**
 
 Sistema de pet shop e agendamento de serviços
 
@@ -44,13 +44,13 @@ Brasília, dezembro de 2026
 
 ## 1.1 Objetivo do documento
 
-Este documento especifica os requisitos do sistema Pawfect Care, desenvolvido como Projeto Final da disciplina Desenvolvimento de Sistemas. Ele descreve o que o sistema deve fazer (requisitos funcionais), com que qualidade deve fazê-lo (requisitos não funcionais), quais regras do negócio ele deve respeitar e como saber se cada requisito foi implementado corretamente (critérios de aceitação).
+Este documento especifica os requisitos do sistema PetCare, desenvolvido como Projeto Final da disciplina Desenvolvimento de Sistemas. Ele descreve o que o sistema deve fazer (requisitos funcionais), com que qualidade deve fazê-lo (requisitos não funcionais), quais regras do negócio ele deve respeitar e como saber se cada requisito foi implementado corretamente (critérios de aceitação).
 
 Público-alvo: professor avaliador, desenvolvedores, responsáveis por testes e qualquer pessoa que precise entender o comportamento esperado do sistema.
 
 ## 1.2 Escopo do sistema
 
-O Pawfect Care é um sistema para a gestão de um pet shop de pequeno porte. Ele permite cadastrar tutores (donos) e seus pets, manter o catálogo de serviços (banho, tosa, consulta veterinária etc.) e agendar atendimentos, evitando horários conflitantes. O acesso é feito por uma API REST com autenticação, acompanhada de uma tela web de login e de um painel de operação.
+O PetCare é um sistema para a gestão de um pet shop de pequeno porte. Ele permite cadastrar tutores (donos) e seus pets, manter o catálogo de serviços (banho, tosa, consulta veterinária etc.) e agendar atendimentos, evitando horários conflitantes. O acesso é feito por uma API REST com autenticação, acompanhada de uma tela web de login e de um painel de operação.
 
 **Problema que resolve:** em pet shops que controlam clientes e horários em cadernos ou planilhas, ocorrem agendamentos duplicados, dados espalhados e falta de controle de quem pode alterar ou excluir informações.
 
@@ -121,7 +121,7 @@ A seção 2 descreve o produto, seus usuários e restrições. As seções 3, 4 
 
 ## 2.1 Perspectiva do produto
 
-O Pawfect Care é um sistema novo e independente, sem integração com outros sistemas. Ele é composto por uma API REST em C# (.NET 10), um banco de dados PostgreSQL executado em container Docker e uma interface web simples servida pela própria API. A documentação interativa fica disponível em /swagger.
+O PetCare é um sistema novo e independente, sem integração com outros sistemas. Ele é composto por uma API REST em C# (.NET 10), um banco de dados PostgreSQL executado em container Docker e uma interface web simples servida pela própria API. A documentação interativa fica disponível em /swagger.
 
 | **Interface**            | **Descrição**                                                                           |
 |--------------------------|-----------------------------------------------------------------------------------------|
@@ -285,9 +285,9 @@ As metas marcadas como “meta” são objetivos de projeto que não foram medid
 
 ## 6.1 Diagrama de contexto
 
-<img src="img/media/f30a90438130c16de15b2bc2c1879fb62fa7b134.png" title="Figura 1" style="width:6.25in;height:1.14881in" alt="Diagrama de contexto do Pawfect Care" />
+<img src="img/media/f30a90438130c16de15b2bc2c1879fb62fa7b134.png" title="Figura 1" style="width:6.25in;height:1.14881in" alt="Diagrama de contexto do PetCare" />
 
-*Figura 1 – Diagrama de contexto do Pawfect Care*
+*Figura 1 – Diagrama de contexto do PetCare*
 
 ## 6.2 Diagrama de casos de uso
 

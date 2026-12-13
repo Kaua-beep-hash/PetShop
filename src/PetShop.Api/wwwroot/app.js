@@ -1,6 +1,6 @@
 'use strict';
 
-// Front-end do Pawfect Care (HTML + JavaScript puro, sem build). Fala com a API REST em /api usando o
+// Front-end do PetCare (HTML + JavaScript puro, sem build). Fala com a API REST em /api usando o
 // token JWT guardado em sessionStorage. Todo texto vindo da API entra na página como texto
 // (nunca como HTML), o que evita XSS.
 // ---------- utilidades ----------
@@ -671,7 +671,7 @@ async function showAuthScreen(mode = 'login') {
         'div',
         { class: 'hero' },
         createElement('div', { class: 'big' }, '🐾'),
-        createElement('h1', {}, 'Pawfect Care: agenda sem confusão'),
+        createElement('h1', {}, 'PetCare: agenda sem confusão'),
         createElement(
           'p',
           {},
@@ -778,7 +778,7 @@ async function render() {
       createElement(
         'aside',
         { class: 'side' },
-        createElement('div', { class: 'brand' }, '🐾 Pawfect Care'),
+        createElement('div', { class: 'brand' }, '🐾 PetCare'),
         NAV_ITEMS.map(nav),
         isAdmin() ? [createElement('div', { class: 'grp' }, 'ÁREA DO ADMIN'), ADMIN_NAV_ITEMS.map(nav)] : '',
         createElement(

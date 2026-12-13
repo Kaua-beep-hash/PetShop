@@ -34,7 +34,7 @@ export default function Shell({ user, onLogout }) {
   return (
     <div className="shell">
       <aside className={`sidebar glass ${menuOpen ? 'open' : ''}`}>
-        <div className="brand"><span className="brand-mark"><Icon name="paw" /></span> Pawfect Care</div>
+        <div className="brand"><span className="brand-mark"><Icon name="paw" /></span> PetCare</div>
         <nav className="nav" aria-label="Principal">
           {routes.map((r) => (
             <a key={r.id} href={`#/${r.id}`} aria-current={r.id === route.id ? 'page' : undefined}>

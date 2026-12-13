@@ -9,6 +9,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PetShop.Application\PetShop.Application.csproj" />
     <ProjectReference Include="..\..\src\PetShop.Infrastructure\PetShop.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\PetShop.Api\PetShop.Api.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.*" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
     <PackageReference Include="xunit" Version="2.9.*" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.*" />

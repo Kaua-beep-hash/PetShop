@@ -1,6 +1,6 @@
 # PetCare 🐾
 
-API REST para gestão de um pet shop: **tutores, pets, catálogo de serviços e agendamentos**, com autenticação JWT, CRUD completo, Swagger, testes automatizados e banco PostgreSQL em container Docker.
+Sistema de gestão de um pet shop: **tutores, pets, catálogo de serviços e agendamentos**. API REST com autenticação JWT, CRUD completo, Swagger, testes automatizados e banco PostgreSQL em container Docker, mais uma interface web em React.
 
 Projeto da disciplina **Desenvolvimento de Sistemas** (CEUB), em dupla: **Gabriel Moreira Souto Mayor** e **Kauã Oliveira Marques**. Professor: Daniel Lim Apo.
 
@@ -11,6 +11,7 @@ Projeto da disciplina **Desenvolvimento de Sistemas** (CEUB), em dupla: **Gabrie
 | Linguagem / Framework | C# 14 · .NET 10 · ASP.NET Core (Controllers) |
 | ORM | Entity Framework Core 10 + Npgsql |
 | Banco de dados | PostgreSQL 17 em container Docker |
+| Interface web | React 19 + Vite, CSS puro (glassmorphism), pasta `frontend/` |
 | Autenticação | JWT Bearer · senhas com PBKDF2-HMAC-SHA256 (600 mil iterações, salt por usuário) |
 | Documentação | Swagger / OpenAPI (Swashbuckle) com comentários XML |
 | Testes | xUnit (69 testes: unidade + API ponta a ponta; ~85% de cobertura de linhas) + EF Core InMemory |
@@ -27,6 +28,7 @@ src/
                             # wwwroot/: gerado no build do Docker (interface React de frontend/)
 tests/
 └── PetShop.Tests           # Testes automatizados
+frontend/                   # Interface web (React + Vite); no Docker é compilada e servida pela API
 docs/                       # BRD, ERS (SRS), diagramas e planejamento
 ```
 
@@ -42,7 +44,7 @@ Pré-requisito: Docker Desktop.
 docker compose up --build
 ```
 
-Acesse a **tela de login em http://localhost:8080/** e a documentação em **http://localhost:8080/swagger**. O schema do banco e alguns serviços iniciais (Banho, Tosa, Consulta) são criados automaticamente.
+Acesse o **sistema (tela de login) em http://localhost:8080/** e a documentação em **http://localhost:8080/swagger**. O schema do banco e alguns serviços iniciais (Banho, Tosa, Consulta) são criados automaticamente.
 
 Para fixar senhas/chaves, copie `.env.example` para `.env` e ajuste. **Sem `JWT_KEY` no `.env`, a API gera uma chave aleatória a cada inicialização** (nenhuma chave fica pública no repositório; o efeito é que os logins expiram quando a API reinicia, e um aviso aparece no log). O banco **não publica nenhuma porta** no `docker-compose.yml`: só a API o alcança, dentro da rede do Docker, então a senha de demonstração (`petshop_dev`) não fica exposta. Defina `POSTGRES_PASSWORD` no `.env` se for usar um volume de banco em outro ambiente.
 
@@ -55,7 +57,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db   # publ
 dotnet run --project src/PetShop.Api
 ```
 
-Acesse a URL exibida no console (por padrão http://localhost:5080/swagger).
+Acesse a URL exibida no console (por padrão http://localhost:5080/swagger). Rodando assim, a API não serve a interface web (a pasta `wwwroot` só é preenchida no build do Docker); para usá-la, siga a seção da interface abaixo.
 
 ### Interface React (pasta `frontend/`)
 
@@ -80,7 +82,7 @@ npm run dev
 
 Pontos importantes:
 
-- **Telas:** login, cadastro do primeiro Admin (só aparece com o sistema vazio), painel, pets e tutores, agendamentos e atendentes (só Admin). O menu e as ações mudam conforme o perfil (Admin ou Atendente). A API não tem perfil de cliente nem endpoints de loja, nutrição ou comunidade, então essas telas ficaram de fora. O catálogo de serviços é só consultado: para criá-lo, use a interface embutida ou o Swagger.
+- **Telas:** login, cadastro do primeiro Admin (só aparece com o sistema vazio), painel, pets e tutores, agendamentos e atendentes (só Admin). O menu e as ações mudam conforme o perfil (Admin ou Atendente). A API não tem perfil de cliente nem endpoints de loja, nutrição ou comunidade, então essas telas ficaram de fora. O catálogo de serviços é só consultado na interface (aparece ao criar um agendamento): para criar ou editar serviços, use o Swagger.
 - **CORS:** a API vem com CORS desligado. O `docker-compose.dev.yml` liga apenas para `http://localhost:5173` (variável `Cors__AllowedOrigins__0`). Para outra origem, defina essa variável; nunca use `*`.
 - **Sessão:** o token fica em `sessionStorage` (some ao fechar a aba). Resposta 401 volta ao login; 409 mostra a mensagem da API.
 - **Tema:** cores, blur e raios ficam em `frontend/src/theme.css`.
@@ -101,7 +103,7 @@ Os testes não precisam de Docker: a API sobe em memória com banco EF InMemory.
 
 ## Como usar a API
 
-Pela **tela web** (`/`): no primeiro acesso, cadastre-se (você vira o Admin); depois faça login e use o painel (tutores, pets, serviços e agendamentos). O Admin cria os atendentes em **Área do Admin → Criar atendentes**. Pelo Swagger/API:
+Pela **tela web** (`/`): no primeiro acesso, cadastre-se (você vira o Admin); depois faça login e use o painel (pets e tutores, agendamentos). O Admin cria os atendentes no menu **Atendentes**. Pelo Swagger/API:
 
 1. `POST /api/auth/register` — **sem nenhum usuário no sistema**, qualquer pessoa cria o primeiro, que vira **Admin**. Depois disso, só um Admin autenticado cria novos usuários (sempre Attendant): sem token a resposta é 401 e, como atendente, 403. `GET /api/auth/status` informa se o cadastro público ainda está aberto.
 2. `POST /api/auth/login` — retorna o token JWT.

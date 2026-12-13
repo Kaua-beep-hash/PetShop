@@ -63,6 +63,17 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+// ---------- CORS (opt-in) ----------
+// Desligado por padrão: o front embutido (wwwroot) usa a mesma origem. Só o front de desenvolvimento
+// (frontend/, Vite) roda em outra origem; o docker-compose.dev.yml liga isto com a origem exata dele.
+// Nunca "*": só as origens listadas em Cors:AllowedOrigins.
+var corsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
+{
+    if (corsOrigins.Length > 0)
+        p.WithOrigins(corsOrigins).AllowAnyHeader().AllowAnyMethod().WithExposedHeaders("X-Total-Count");
+}));
+
 // ---------- Limite de requisições nos endpoints de autenticação (anti força-bruta) ----------
 builder.Services.AddRateLimiter(o =>
 {
@@ -142,6 +153,7 @@ if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger
     app.UseSwaggerUI(c => c.DocumentTitle = "PetShop API - Swagger");
 }
 
+app.UseCors(); // antes do limitador, para que até a resposta 429 carregue os cabeçalhos CORS
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();

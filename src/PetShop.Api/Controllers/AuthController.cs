@@ -16,6 +16,9 @@ namespace PetShop.Api.Controllers;
 public sealed class AuthController(AuthService auth) : ControllerBase
 {
     /// <summary>Informa se o cadastro público está aberto (só enquanto não existe nenhum usuário).</summary>
+    // Só informa se o cadastro está aberto. Fica fora do limite para que abrir a tela de login
+    // não gaste as tentativas de login do IP.
+    [DisableRateLimiting]
     [HttpGet("status")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<RegistrationStatus>> Status(CancellationToken ct) =>

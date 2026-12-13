@@ -609,6 +609,36 @@ const pages = {
       ),
     ];
   },
+  async adminUsers() {
+    return [
+      buildCard(
+        'Novo atendente',
+        buildForm(
+          [
+            buildField('Nome', 'name', { required: '', minlength: 2, maxlength: 100 }),
+            buildField('E-mail', 'email', { type: 'email', required: '', autocomplete: 'off' }),
+            buildField('Senha provisória', 'password', {
+              type: 'password',
+              required: '',
+              autocomplete: 'new-password',
+            }),
+            createElement('p', { class: 'mut' }, 'Mínimo de 8 caracteres, com letra e número.'),
+          ],
+          'Criar atendente',
+          async (v) => {
+            await api('/auth/register', { method: 'POST', body: v });
+            showToast('Atendente criado. Ele já pode entrar com este e-mail e senha.', 1);
+            render();
+          },
+        ),
+      ),
+      createElement(
+        'p',
+        { class: 'mut' },
+        'Somente o Admin cria usuários. Quem é criado aqui tem o perfil Atendente: não exclui registros nem altera o catálogo de serviços.',
+      ),
+    ];
+  },
 };
 const NAV_ITEMS = [
   ['home', '🏠', 'Início'],
@@ -619,6 +649,7 @@ const NAV_ITEMS = [
 const ADMIN_NAV_ITEMS = [
   ['adminAppointments', '🛡️', 'Gerenciar agendamentos'],
   ['adminTutors', '🛡️', 'Gerenciar tutores'],
+  ['adminUsers', '🛡️', 'Criar atendentes'],
 ];
 const PAGE_TITLES = Object.fromEntries([...NAV_ITEMS, ...ADMIN_NAV_ITEMS].map((n) => [n[0], n[2]]));
 // ---------- telas ----------
@@ -627,8 +658,11 @@ function logout() {
   sessionStorage.removeItem('s');
   render();
 }
-function showAuthScreen(mode = 'login') {
+async function showAuthScreen(mode = 'login') {
   const login = mode === 'login';
+  // O cadastro público só existe para criar o primeiro Admin; depois disso, quem cria usuários é o Admin.
+  const { registrationOpen } = await api('/auth/status').catch(() => ({ registrationOpen: false }));
+  if (!registrationOpen && !login) return showAuthScreen('login');
   selectOne('#root').replaceChildren(
     createElement(
       'div',
@@ -663,7 +697,11 @@ function showAuthScreen(mode = 'login') {
           createElement(
             'p',
             { class: 'mut' },
-            login ? 'Acesse com seu e-mail e senha.' : 'O primeiro usuário cadastrado é o Admin.',
+            login
+              ? registrationOpen
+                ? 'Acesse com seu e-mail e senha.'
+                : 'Acesse com seu e-mail e senha. Novos usuários são criados pelo Admin.'
+              : 'Nenhum usuário existe ainda: quem se cadastrar agora será o Admin.',
           ),
           buildForm(
             [
@@ -690,16 +728,22 @@ function showAuthScreen(mode = 'login') {
               render();
             },
           ),
-          createElement(
-            'p',
-            { class: 'mut', style: 'margin-top:16px' },
-            login ? 'Não tem conta? ' : 'Já tem conta? ',
-            createElement(
-              'button',
-              { class: 'link', type: 'button', onclick: () => showAuthScreen(login ? 'register' : 'login') },
-              login ? 'Cadastre-se' : 'Entrar',
-            ),
-          ),
+          registrationOpen
+            ? createElement(
+                'p',
+                { class: 'mut', style: 'margin-top:16px' },
+                login ? 'Não tem conta? ' : 'Já tem conta? ',
+                createElement(
+                  'button',
+                  {
+                    class: 'link',
+                    type: 'button',
+                    onclick: () => showAuthScreen(login ? 'register' : 'login'),
+                  },
+                  login ? 'Cadastre-se' : 'Entrar',
+                ),
+              )
+            : '',
         ),
       ),
     ),

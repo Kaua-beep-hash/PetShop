@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { api } from '../api.js';
 import { useLoad } from '../useLoad.js';
-import { Badge, Button, Empty, Field, Modal, useToast } from '../components/ui.jsx';
+import { Badge, Button, DateTimeInput, Empty, Field, Modal, useToast } from '../components/ui.jsx';
 import { formatDateTime, localInputToUtc, money, parseUtc, STATUS, toLocalInput } from '../format.js';
 
 export default function Appointments({ isAdmin }) {
@@ -107,7 +107,7 @@ function AppointmentModal({ item, pets, services, onClose, onSaved }) {
             {services.map((s) => <option key={s.id} value={s.id}>{s.name} · {money(s.price)} · {s.durationMinutes} min</option>)}
           </select>
         </Field>
-        <Field label="Data e hora" hint="Horário local; a data precisa ser futura."><input type="datetime-local" value={f.when} onChange={set('when')} required /></Field>
+        <Field label="Data e hora" hint="Horário local; a data precisa ser futura."><DateTimeInput value={f.when} future required onChange={(v) => setF((cur) => ({ ...cur, when: v }))} /></Field>
         <Field label="Observações (opcional)"><textarea rows={2} value={f.notes} onChange={set('notes')} maxLength={500} /></Field>
         <div className="form-actions">
           <Button type="button" variant="ghost" onClick={onClose}>Voltar</Button>

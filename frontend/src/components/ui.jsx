@@ -77,6 +77,39 @@ function brToIso(txt) {
   return `${yyyy}-${mm}-${dd}`;
 }
 
+// Data e hora: dd/mm/aaaa hh:mm. Entrega/recebe o formato do datetime-local (aaaa-mm-ddThh:mm), horário local.
+const dtIsoToBr = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || ''); return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : ''; };
+const maskDateTime = (raw) => {
+  const d = raw.replace(/\D/g, '').slice(0, 12);
+  const date = [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter(Boolean).join('/');
+  const time = [d.slice(8, 10), d.slice(10, 12)].filter(Boolean).join(':');
+  return time ? `${date} ${time}` : date;
+};
+function dtBrToIso(txt, { future }) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/.exec(txt);
+  if (!m) return '';
+  const [, dd, mm, yyyy, hh, mi] = m; const y = +yyyy, mo = +mm, d = +dd, h = +hh, n = +mi;
+  const dt = new Date(y, mo - 1, d, h, n);
+  if (y < 1900 || h > 23 || n > 59 || dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+  if (future && dt <= new Date()) return '';
+  return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
+}
+
+export function DateTimeInput({ value, onChange, future = false, required, ...rest }) {
+  const [text, setText] = useState(dtIsoToBr(value));
+  const ref = useRef(null);
+  const invalid = text !== '' && dtBrToIso(text, { future }) === '';
+  useEffect(() => {
+    ref.current?.setCustomValidity(invalid
+      ? `Informe data e hora válidas no formato dd/mm/aaaa hh:mm${future ? ' (no futuro)' : ''}.` : '');
+  }, [invalid, future]);
+  return (
+    <input ref={ref} type="text" inputMode="numeric" autoComplete="off" placeholder="dd/mm/aaaa hh:mm" maxLength={16}
+      required={required} value={text} aria-invalid={invalid || undefined} {...rest}
+      onChange={(e) => { const t = maskDateTime(e.target.value); setText(t); onChange(dtBrToIso(t, { future })); }} />
+  );
+}
+
 export function DateInput({ value, onChange, ...rest }) {
   const [text, setText] = useState(isoToBr(value));
   const ref = useRef(null);

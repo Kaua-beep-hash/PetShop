@@ -97,6 +97,74 @@ public class AppointmentServiceTests
     }
 
     [Fact]
+    public async Task Complete_BeforeStart_ThrowsBusinessRule()
+    {
+        var s = await new Scenario().SeedAsync();
+        var created = await s.Appointments.ScheduleAsync(s.Slot(Scenario.Now.AddDays(1)));
+
+        await Assert.ThrowsAsync<BusinessRuleException>(() => s.Appointments.CompleteAsync(created.Id));
+    }
+
+    [Fact]
+    public async Task Complete_AfterStart_ChangesStatus()
+    {
+        var s = await new Scenario().SeedAsync();
+        var created = await s.Appointments.ScheduleAsync(s.Slot(Scenario.Now.AddDays(1)));
+        s.Clock.Advance(TimeSpan.FromDays(1).Add(TimeSpan.FromMinutes(5)));
+
+        var completed = await s.Appointments.CompleteAsync(created.Id);
+
+        Assert.Equal(AppointmentStatus.Completed, completed.Status);
+    }
+
+    [Fact]
+    public async Task Reschedule_OnlyNotes_WorksEvenAfterTheStartTime()
+    {
+        var s = await new Scenario().SeedAsync();
+        var start = Scenario.Now.AddDays(1);
+        var created = await s.Appointments.ScheduleAsync(s.Slot(start));
+        s.Clock.Advance(TimeSpan.FromDays(2));   // o horário já passou
+
+        var request = s.Slot(start) with { Notes = "  Cliente pediu perfume  " };
+        var updated = await s.Appointments.RescheduleAsync(created.Id, request);
+
+        Assert.Equal("Cliente pediu perfume", updated.Notes);
+        Assert.Equal(start, updated.ScheduledAtUtc);
+    }
+
+    [Fact]
+    public async Task Reschedule_ToThePast_ThrowsBusinessRule()
+    {
+        var s = await new Scenario().SeedAsync();
+        var created = await s.Appointments.ScheduleAsync(s.Slot(Scenario.Now.AddDays(1)));
+
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            s.Appointments.RescheduleAsync(created.Id, s.Slot(Scenario.Now.AddHours(-2))));
+    }
+
+    [Fact]
+    public async Task Delete_RemovesAppointment()
+    {
+        var s = await new Scenario().SeedAsync();
+        var created = await s.Appointments.ScheduleAsync(s.Slot(Scenario.Now.AddDays(1)));
+
+        await s.Appointments.DeleteAsync(created.Id);
+
+        await Assert.ThrowsAsync<NotFoundException>(() => s.Appointments.GetAsync(created.Id));
+    }
+
+    [Fact]
+    public async Task Reschedule_OfCancelledAppointment_ThrowsBusinessRule()
+    {
+        var s = await new Scenario().SeedAsync();
+        var created = await s.Appointments.ScheduleAsync(s.Slot(Scenario.Now.AddDays(1)));
+        await s.Appointments.CancelAsync(created.Id);
+
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            s.Appointments.RescheduleAsync(created.Id, s.Slot(Scenario.Now.AddDays(2))));
+    }
+
+    [Fact]
     public async Task Reschedule_MovesAppointment_AndIgnoresItself()
     {
         var s = await new Scenario().SeedAsync();

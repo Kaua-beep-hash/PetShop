@@ -18,7 +18,11 @@ internal static class TestDb
 
 internal sealed class FakeClock(DateTimeOffset now) : TimeProvider
 {
-    public override DateTimeOffset GetUtcNow() => now;
+    private DateTimeOffset _now = now;
+
+    public override DateTimeOffset GetUtcNow() => _now;
+
+    public void Advance(TimeSpan time) => _now += time;
 }
 
 internal sealed class FakeTokenService : ITokenService
@@ -32,7 +36,7 @@ internal sealed class Scenario
     public static readonly DateTime Now = new(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
 
     public PetShopDbContext Db { get; } = TestDb.Create();
-    public TimeProvider Clock { get; } = new FakeClock(new DateTimeOffset(Now));
+    public FakeClock Clock { get; } = new(new DateTimeOffset(Now));
     public TutorService Tutors { get; }
     public PetService Pets { get; }
     public ServiceItemService Services { get; }

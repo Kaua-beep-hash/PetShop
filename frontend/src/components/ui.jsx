@@ -68,59 +68,44 @@ const maskBr = (raw) => {
   return [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter(Boolean).join('/');
 };
 // Devolve o ISO (aaaa-mm-dd) se o texto for uma data real, do passado e a partir de 1900; senão ''.
-function brToIso(txt) {
+function brToIso(txt, future = false) {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(txt);
   if (!m) return '';
   const [, dd, mm, yyyy] = m; const d = +dd, mo = +mm, y = +yyyy;
   const dt = new Date(y, mo - 1, d);
-  if (y < 1900 || dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d || dt > new Date()) return '';
+  if (y < 1900 || dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d || (future ? dt < new Date(new Date().setHours(0, 0, 0, 0)) : dt > new Date())) return '';
   return `${yyyy}-${mm}-${dd}`;
 }
 
-// Data e hora: dd/mm/aaaa hh:mm. Entrega/recebe o formato do datetime-local (aaaa-mm-ddThh:mm), horário local.
-const dtIsoToBr = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v || ''); return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : ''; };
-const maskDateTime = (raw) => {
-  const d = raw.replace(/\D/g, '').slice(0, 12);
-  const date = [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter(Boolean).join('/');
-  const time = [d.slice(8, 10), d.slice(10, 12)].filter(Boolean).join(':');
-  return time ? `${date} ${time}` : date;
-};
-function dtBrToIso(txt, { future }) {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/.exec(txt);
-  if (!m) return '';
-  const [, dd, mm, yyyy, hh, mi] = m; const y = +yyyy, mo = +mm, d = +dd, h = +hh, n = +mi;
-  const dt = new Date(y, mo - 1, d, h, n);
-  if (y < 1900 || h > 23 || n > 59 || dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
-  if (future && dt <= new Date()) return '';
-  return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
-}
+// Hora: hh:mm (24 h), campo separado da data. `error` permite à página invalidar a combinação data+hora.
+const maskTime = (raw) => { const d = raw.replace(/\D/g, '').slice(0, 4); return d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d; };
+const timeValid = (t) => { const m = /^(\d{2}):(\d{2})$/.exec(t); return Boolean(m) && +m[1] < 24 && +m[2] < 60; };
 
-export function DateTimeInput({ value, onChange, future = false, required, ...rest }) {
-  const [text, setText] = useState(dtIsoToBr(value));
+export function TimeInput({ value, onChange, error = '', ...rest }) {
+  const [text, setText] = useState(value || '');
   const ref = useRef(null);
-  const invalid = text !== '' && dtBrToIso(text, { future }) === '';
+  const invalid = text !== '' && !timeValid(text);
   useEffect(() => {
-    ref.current?.setCustomValidity(invalid
-      ? `Informe data e hora válidas no formato dd/mm/aaaa hh:mm${future ? ' (no futuro)' : ''}.` : '');
-  }, [invalid, future]);
+    ref.current?.setCustomValidity(invalid ? 'Informe uma hora válida no formato hh:mm (00:00 a 23:59).' : error);
+  }, [invalid, error]);
   return (
-    <input ref={ref} type="text" inputMode="numeric" autoComplete="off" placeholder="dd/mm/aaaa hh:mm" maxLength={16}
-      required={required} value={text} aria-invalid={invalid || undefined} {...rest}
-      onChange={(e) => { const t = maskDateTime(e.target.value); setText(t); onChange(dtBrToIso(t, { future })); }} />
+    <input ref={ref} type="text" inputMode="numeric" autoComplete="off" placeholder="hh:mm" maxLength={5}
+      value={text} aria-invalid={invalid || Boolean(error) || undefined} {...rest}
+      onChange={(e) => { const t = maskTime(e.target.value); setText(t); onChange(timeValid(t) ? t : ''); }} />
   );
 }
 
-export function DateInput({ value, onChange, ...rest }) {
+export function DateInput({ value, onChange, future = false, ...rest }) {
   const [text, setText] = useState(isoToBr(value));
   const ref = useRef(null);
-  const invalid = text !== '' && brToIso(text) === '';
+  const invalid = text !== '' && brToIso(text, future) === '';
   useEffect(() => {
-    ref.current?.setCustomValidity(invalid ? 'Informe uma data válida no formato dd/mm/aaaa (não pode ser futura).' : '');
-  }, [invalid]);
+    ref.current?.setCustomValidity(invalid ? `Informe uma data válida no formato dd/mm/aaaa (${future ? 'hoje ou depois' : 'não pode ser futura'}).` : '');
+  }, [invalid, future]);
   return (
     <input ref={ref} type="text" inputMode="numeric" autoComplete="off" placeholder="dd/mm/aaaa" maxLength={10}
       value={text} aria-invalid={invalid || undefined} {...rest}
-      onChange={(e) => { const t = maskBr(e.target.value); setText(t); onChange(brToIso(t)); }} />
+      onChange={(e) => { const t = maskBr(e.target.value); setText(t); onChange(brToIso(t, future)); }} />
   );
 }
 

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { api } from '../api.js';
 import { useLoad } from '../useLoad.js';
-import { Badge, Button, DateTimeInput, Empty, Field, Modal, useToast } from '../components/ui.jsx';
+import { Badge, Button, DateInput, Empty, Field, Modal, TimeInput, useToast } from '../components/ui.jsx';
 import { formatDateTime, localInputToUtc, money, parseUtc, STATUS, toLocalInput } from '../format.js';
 
 export default function Appointments({ isAdmin }) {
@@ -79,16 +79,20 @@ function AppointmentModal({ item, pets, services, onClose, onSaved }) {
   const [f, setF] = useState({
     petId: item.petId ?? pets[0]?.id ?? '',
     serviceItemId: item.serviceItemId ?? services[0]?.id ?? '',
-    when: item.scheduledAtUtc ? toLocalInput(item.scheduledAtUtc) : '',
+    date: item.scheduledAtUtc ? toLocalInput(item.scheduledAtUtc).slice(0, 10) : '',
+    time: item.scheduledAtUtc ? toLocalInput(item.scheduledAtUtc).slice(11, 16) : '',
     notes: item.notes ?? '',
   });
   const [busy, setBusy] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const when = f.date && f.time ? `${f.date}T${f.time}` : '';
+  // Data e hora são campos separados; juntos precisam estar no futuro (a API também valida).
+  const timeError = when && new Date(when) <= new Date() ? 'O horário precisa estar no futuro.' : '';
 
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
-    const body = { petId: f.petId, serviceItemId: f.serviceItemId, scheduledAtUtc: localInputToUtc(f.when), notes: f.notes || null };
+    const body = { petId: f.petId, serviceItemId: f.serviceItemId, scheduledAtUtc: localInputToUtc(when), notes: f.notes || null };
     try {
       await (editing ? api.updateAppointment(item.id, body) : api.createAppointment(body));
       toast(editing ? 'Agendamento remarcado.' : 'Agendamento criado.');
@@ -107,7 +111,14 @@ function AppointmentModal({ item, pets, services, onClose, onSaved }) {
             {services.map((s) => <option key={s.id} value={s.id}>{s.name} · {money(s.price)} · {s.durationMinutes} min</option>)}
           </select>
         </Field>
-        <Field label="Data e hora" hint="Horário local; a data precisa ser futura."><DateTimeInput value={f.when} future required onChange={(v) => setF((cur) => ({ ...cur, when: v }))} /></Field>
+        <div className="field-row">
+          <Field label="Data" hint="Horário local; a data precisa ser futura.">
+            <DateInput value={f.date} future required onChange={(v) => setF((cur) => ({ ...cur, date: v }))} />
+          </Field>
+          <Field label="Hora">
+            <TimeInput value={f.time} required error={timeError} onChange={(v) => setF((cur) => ({ ...cur, time: v }))} />
+          </Field>
+        </div>
         <Field label="Observações (opcional)"><textarea rows={2} value={f.notes} onChange={set('notes')} maxLength={500} /></Field>
         <div className="form-actions">
           <Button type="button" variant="ghost" onClick={onClose}>Voltar</Button>

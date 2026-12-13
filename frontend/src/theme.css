@@ -1,0 +1,106 @@
+/*
+ * TEMA — todas as cores, o blur e os raios do visual ficam aqui (custom properties).
+ *
+ * Como o efeito de vidro funciona (glassmorphism):
+ *   1. O vidro só aparece se houver algo colorido ATRÁS dele. Por isso o fundo da página tem um
+ *      gradiente e 3 manchas de cor desfocadas (body::before / body::after / .blob).
+ *   2. Cada superfície ".glass" tem fundo branco semitransparente (rgba) + backdrop-filter: blur(),
+ *      que desfoca o que está atrás do cartão (o -webkit- cobre o Safari).
+ *   3. Uma borda de 1px branca translúcida e uma sombra suave dão a ideia de "borda de vidro".
+ *   4. Contraste: o texto é sempre roxo-escuro. Se o vidro ficar claro/escuro demais para ler,
+ *      aumente --glass-alpha (mais opaco) em vez de escurecer o texto.
+ */
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/figtree';
+
+:root {
+  /* Paleta (roxo/lilás) */
+  --ink: #261a55;            /* texto principal: contraste ~12:1 sobre o vidro */
+  --ink-soft: #54478a;       /* texto secundário: contraste ~6:1 sobre o vidro */
+  --brand: #5b3fd0;          /* botões e destaques; texto branco sobre ele tem ~6.4:1 */
+  --brand-strong: #4a31b3;
+  --brand-soft: #e6dcff;
+  --ok: #17734a;
+  --ok-bg: rgba(52, 199, 140, 0.22);
+  --warn: #8a5300;
+  --warn-bg: rgba(255, 184, 77, 0.3);
+  --bad: #a3243a;
+  --bad-bg: rgba(255, 107, 129, 0.25);
+
+  /* Fundo da página */
+  --bg-1: #b9a4ff;
+  --bg-2: #d9c8ff;
+  --bg-3: #f1c9ff;
+  --blob-a: #7c5cff;
+  --blob-b: #ff9ad5;
+  --blob-c: #6fd3ff;
+
+  /* Vidro */
+  --glass-alpha: 0.58;                 /* opacidade do cartão: suba se o contraste piorar */
+  --glass-bg: rgba(255, 255, 255, var(--glass-alpha));
+  --glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --glass-blur: 18px;
+  --glass-border: 1px solid rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 10px 34px rgba(60, 30, 140, 0.18);
+
+  /* Raios e tipografia */
+  --radius-lg: 28px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+  --font-display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-body: 'Figtree Variable', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { min-height: 100%; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* Manchas de cor desfocadas, fixas atrás de tudo: dão "o que desfocar" ao vidro. */
+body::before,
+body::after,
+.blob {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.75;
+  pointer-events: none;
+}
+body::before { width: 46vw; height: 46vw; left: -12vw; top: -10vw; background: var(--blob-a); }
+body::after  { width: 38vw; height: 38vw; right: -8vw; bottom: -12vw; background: var(--blob-b); }
+.blob        { width: 28vw; height: 28vw; right: 22vw; top: 8vh; background: var(--blob-c); opacity: 0.55; }
+
+/* Superfície de vidro reutilizável */
+.glass {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius-lg);
+}
+
+/* Navegadores sem backdrop-filter: sem blur o vidro fica ilegível, então fica quase opaco. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgba(255, 255, 255, 0.9); }
+}
+
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; margin: 0; }
+
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

@@ -35,11 +35,8 @@
   --blob-b: #fcd58a;
   --blob-c: #5eead4;
 
-  /* Destaque quente (o amarelo da mancha do fundo) e tons derivados para a ilustração do login */
+  /* Destaque quente (o amarelo da mancha do fundo) (usado no título do login) */
   --accent: #f5b942;
-  --accent-soft: #fde7a8;
-  --sky-top: #e6faf4;        /* céu: do mais claro ao verde-água do fundo */
-  --hill-back: #4fbfa8;      /* colina de trás: --brand clareado */
 
   /* Vidro */
   --glass-alpha: 0.58;                 /* opacidade do cartão: suba se o contraste piorar */

@@ -53,6 +53,14 @@ const apptF = (p, s) => [fld('Pet', 'petId', { opts: petO(p), required: '' }), f
 const apptB = (v) => ({ petId: v.petId, serviceItemId: v.serviceItemId, scheduledAtUtc: new Date(v.when).toISOString(), notes: v.notes || null });
 const tutorF = () => [fld('Nome', 'name', { required: '' }), fld('Telefone', 'phone', { required: '', minlength: 8 }), fld('E-mail (opcional)', 'email', { type: 'email' })];
 const tutorB = (v) => ({ name: v.name, phone: v.phone, email: v.email || null });
+const hoje = () => new Date().toISOString().slice(0, 10);
+const petF = (tutors) => [fld('Nome', 'name', { required: '', maxlength: 100 }), fld('Espécie', 'species', { opts: Object.entries(SP) }), fld('Raça (opcional)', 'breed', { maxlength: 80 }),
+  fld('Nascimento (opcional)', 'birthDate', { type: 'date', max: hoje() }), fld('Tutor', 'tutorId', { opts: tutors.map((x) => [x.id, x.name]), required: '' })];
+const petB = (v) => ({ name: v.name, species: v.species, breed: v.breed || null, birthDate: v.birthDate || null, tutorId: v.tutorId });
+const svcF = () => [fld('Nome', 'name', { required: '', minlength: 2, maxlength: 100 }), fld('Descrição', 'description', { maxlength: 300 }),
+  fld('Preço (R$)', 'price', { type: 'number', step: '0.01', min: '0.01', required: '' }), fld('Duração (min)', 'dur', { type: 'number', min: 5, max: 480, required: '' }),
+  fld('Situação', 'active', { opts: [['true', 'Ativo'], ['false', 'Inativo']] })];
+const svcB = (v) => ({ name: v.name, description: v.description || null, price: +v.price, durationMinutes: +v.dur, active: v.active === 'true' });
 const rowActs = (a) => a.status === 'Scheduled' ? [btn('Concluir', '', async () => { await api('/appointments/' + a.id + '/complete', { method: 'POST' }); toast('Atendimento concluído.', 1); render(); }),
   btn('Cancelar', 'amber', async () => { await api('/appointments/' + a.id + '/cancel', { method: 'POST' }); toast('Atendimento cancelado.', 1); render(); })] : [];
 
@@ -73,18 +81,25 @@ const pages = {
   },
   async cad() {
     const [t, p] = await Promise.all([api('/tutors'), api('/pets')]);
+    const petActs = (x) => el('div', { class: 'row' },
+      btn('Editar', 'ghost', async () => modal('Editar pet', petF(t), 'Salvar', (v) => api('/pets/' + x.id, { method: 'PUT', body: petB(v) }), x)),
+      admin() ? btn('Excluir', 'red', async () => del('/pets/' + x.id, 'este pet')) : '');
     return [card('Novo tutor', frm(tutorF(), 'Cadastrar tutor', async (v) => { await api('/tutors', { method: 'POST', body: tutorB(v) }); toast('Tutor cadastrado.', 1); render(); })),
-      card('Novo pet', t.length ? frm([fld('Nome', 'name', { required: '' }), fld('Espécie', 'species', { opts: Object.entries(SP) }), fld('Raça (opcional)', 'breed'), fld('Tutor', 'tutorId', { opts: t.map((x) => [x.id, x.name]), required: '' })], 'Cadastrar pet',
-        async (v) => { await api('/pets', { method: 'POST', body: { name: v.name, species: v.species, breed: v.breed || null, tutorId: v.tutorId } }); toast('Pet cadastrado.', 1); render(); }) : el('p', { class: 'mut' }, 'Cadastre um tutor primeiro.')),
-      card('Pets cadastrados', tbl(['Pet', 'Espécie', 'Raça', 'Tutor'], p.map((x) => el('tr', {}, el('td', {}, x.name), el('td', {}, SP[x.species] || x.species), el('td', {}, x.breed || '-'), el('td', {}, x.tutorName || '-')))))];
+      card('Novo pet', t.length ? frm(petF(t), 'Cadastrar pet', async (v) => { await api('/pets', { method: 'POST', body: petB(v) }); toast('Pet cadastrado.', 1); render(); })
+        : el('p', { class: 'mut' }, 'Cadastre um tutor primeiro.')),
+      card('Pets cadastrados', tbl(['Pet', 'Espécie', 'Raça', 'Tutor', ''], p.map((x) => el('tr', {}, el('td', {}, x.name), el('td', {}, SP[x.species] || x.species),
+        el('td', {}, x.breed || '-'), el('td', {}, x.tutorName || '-'), el('td', {}, petActs(x))))))];
   },
   async serv() {
     const s = await api('/services');
-    return [admin() ? card('Novo serviço', frm([fld('Nome', 'name', { required: '' }), fld('Descrição', 'description'), fld('Preço (R$)', 'price', { type: 'number', step: '0.01', min: '0.01', required: '' }), fld('Duração (min)', 'dur', { type: 'number', min: 5, max: 480, required: '' })], 'Adicionar',
-        async (v) => { await api('/services', { method: 'POST', body: { name: v.name, description: v.description || null, price: +v.price, durationMinutes: +v.dur, active: true } }); toast('Serviço cadastrado.', 1); render(); })) : '',
+    const svcActs = (x) => el('div', { class: 'row' },
+      admin() ? btn('Editar', 'ghost', async () => modal('Editar serviço', svcF(), 'Salvar', (v) => api('/services/' + x.id, { method: 'PUT', body: svcB(v) }),
+        { name: x.name, description: x.description, price: x.price, dur: x.durationMinutes, active: String(x.active) })) : '',
+      admin() ? btn(x.active ? 'Desativar' : 'Ativar', 'amber', async () => { await api('/services/' + x.id, { method: 'PUT', body: { ...x, durationMinutes: x.durationMinutes, active: !x.active } }); toast(x.active ? 'Serviço desativado.' : 'Serviço ativado.', 1); render(); }) : '',
+      admin() ? btn('Excluir', 'red', async () => del('/services/' + x.id, 'este serviço')) : '');
+    return [admin() ? card('Novo serviço', frm(svcF(), 'Adicionar', async (v) => { await api('/services', { method: 'POST', body: svcB(v) }); toast('Serviço cadastrado.', 1); render(); })) : '',
       card('Catálogo de serviços', el('div', { class: 'svcs' }, s.map((x) => el('div', { class: 'svc' }, el('b', {}, x.name), el('span', { class: 'mut' }, x.description || 'Sem descrição'),
-        el('span', { class: 'pr' }, brl(x.price)), el('span', { class: 'mut' }, '⏱ ' + x.durationMinutes + ' min · ' + (x.active ? 'Ativo' : 'Inativo')),
-        admin() ? btn('Excluir', 'red', async () => del('/services/' + x.id, 'este serviço')) : ''))))];
+        el('span', { class: 'pr' }, brl(x.price)), el('span', { class: 'mut' }, '⏱ ' + x.durationMinutes + ' min · ' + (x.active ? 'Ativo' : 'Inativo')), svcActs(x)))))];
   },
   // ---------- ÁREA DO ADMIN ----------
   async admAppts() {

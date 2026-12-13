@@ -61,7 +61,7 @@ const svcF = () => [fld('Nome', 'name', { required: '', minlength: 2, maxlength:
   fld('Preço (R$)', 'price', { type: 'number', step: '0.01', min: '0.01', required: '' }), fld('Duração (min)', 'dur', { type: 'number', min: 5, max: 480, required: '' }),
   fld('Situação', 'active', { opts: [['true', 'Ativo'], ['false', 'Inativo']] })];
 const svcB = (v) => ({ name: v.name, description: v.description || null, price: +v.price, durationMinutes: +v.dur, active: v.active === 'true' });
-const rowActs = (a) => a.status === 'Scheduled' ? [btn('Concluir', '', async () => { await api('/appointments/' + a.id + '/complete', { method: 'POST' }); toast('Atendimento concluído.', 1); render(); }),
+const rowActs = (a) => a.status === 'Scheduled' ? [D(a.scheduledAtUtc) <= new Date() ? btn('Concluir', '', async () => { await api('/appointments/' + a.id + '/complete', { method: 'POST' }); toast('Atendimento concluído.', 1); render(); }) : '', // só depois do início do horário (regra da API)
   btn('Cancelar', 'amber', async () => { await api('/appointments/' + a.id + '/cancel', { method: 'POST' }); toast('Atendimento cancelado.', 1); render(); })] : [];
 
 // ---------- páginas ----------

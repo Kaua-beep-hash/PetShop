@@ -16,6 +16,8 @@ public class PetShopDbContext(DbContextOptions<PetShopDbContext> options) : DbCo
         modelBuilder.Entity<User>(e =>
         {
             e.HasIndex(x => x.Email).IsUnique();
+            // No máximo um Admin: impede que dois "primeiros cadastros" simultâneos virem Admin os dois.
+            e.HasIndex(x => x.Role).IsUnique().HasFilter("\"Role\" = 'Admin'");
             e.Property(x => x.Name).HasMaxLength(100).IsRequired();
             e.Property(x => x.Email).HasMaxLength(160).IsRequired();
             e.Property(x => x.PasswordHash).HasMaxLength(300).IsRequired();

@@ -192,6 +192,10 @@ namespace PetShop.Infrastructure.Persistence.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
+                    b.HasIndex("Role")
+                        .IsUnique()
+                        .HasFilter("\"Role\" = 'Admin'");
+
                     b.ToTable("Users");
                 });
 

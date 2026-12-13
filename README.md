@@ -59,7 +59,7 @@ Acesse a URL exibida no console (por padrão http://localhost:5080/swagger).
 
 ### Interface React (pasta `frontend/`)
 
-Interface nova em React + Vite com CSS puro, no estilo "vidro" (glassmorphism). Ela usa a mesma API; a interface embutida em `wwwroot` (porta 8080) continua funcionando.
+Interface nova em React + Vite com CSS puro, no estilo "vidro" (glassmorphism), com a paleta verde-azulada do sistema. Ela usa a mesma API; a interface embutida em `wwwroot` (porta 8080) continua funcionando.
 
 **Com Docker** (API, banco e interface juntos):
 

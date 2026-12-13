@@ -7,19 +7,19 @@
  *   2. Cada superfície ".glass" tem fundo branco semitransparente (rgba) + backdrop-filter: blur(),
  *      que desfoca o que está atrás do cartão (o -webkit- cobre o Safari).
  *   3. Uma borda de 1px branca translúcida e uma sombra suave dão a ideia de "borda de vidro".
- *   4. Contraste: o texto é sempre roxo-escuro. Se o vidro ficar claro/escuro demais para ler,
+ *   4. Contraste: o texto é sempre verde-petróleo escuro. Se o vidro ficar claro/escuro demais para ler,
  *      aumente --glass-alpha (mais opaco) em vez de escurecer o texto.
  */
 @import '@fontsource-variable/bricolage-grotesque';
 @import '@fontsource-variable/figtree';
 
 :root {
-  /* Paleta (roxo/lilás) */
-  --ink: #261a55;            /* texto principal: contraste ~12:1 sobre o vidro */
-  --ink-soft: #54478a;       /* texto secundário: contraste ~6:1 sobre o vidro */
-  --brand: #5b3fd0;          /* botões e destaques; texto branco sobre ele tem ~6.4:1 */
-  --brand-strong: #4a31b3;
-  --brand-soft: #e6dcff;
+  /* Paleta (verde-azulado e âmbar, a identidade do sistema desde a primeira interface) */
+  --ink: #0b2e33;            /* verde-petróleo escuro (o da sidebar antiga): contraste ~13:1 sobre o vidro */
+  --ink-soft: #3a5a5e;       /* texto secundário: contraste ~6.5:1 sobre o vidro */
+  --brand: #0f766e;          /* verde-azulado da identidade do sistema; texto branco sobre ele tem ~5.5:1 */
+  --brand-strong: #0b5f58;
+  --brand-soft: #cdf1ea;
   --ok: #17734a;
   --ok-bg: rgba(52, 199, 140, 0.22);
   --warn: #8a5300;
@@ -28,12 +28,12 @@
   --bad-bg: rgba(255, 107, 129, 0.25);
 
   /* Fundo da página */
-  --bg-1: #b9a4ff;
-  --bg-2: #d9c8ff;
-  --bg-3: #f1c9ff;
-  --blob-a: #7c5cff;
-  --blob-b: #ff9ad5;
-  --blob-c: #6fd3ff;
+  --bg-1: #7fd6c4;
+  --bg-2: #bdeee2;
+  --bg-3: #e4f7c8;
+  --blob-a: #14b8a6;
+  --blob-b: #fcd58a;
+  --blob-c: #5eead4;
 
   /* Vidro */
   --glass-alpha: 0.58;                 /* opacidade do cartão: suba se o contraste piorar */
@@ -41,7 +41,7 @@
   --glass-bg-strong: rgba(255, 255, 255, 0.78);
   --glass-blur: 18px;
   --glass-border: 1px solid rgba(255, 255, 255, 0.7);
-  --glass-shadow: 0 10px 34px rgba(60, 30, 140, 0.18);
+  --glass-shadow: 0 10px 34px rgba(11, 70, 68, 0.18);
 
   /* Raios e tipografia */
   --radius-lg: 28px;

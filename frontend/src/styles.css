@@ -106,7 +106,9 @@
 /* ---------- Telas de login / primeiro acesso ---------- */
 .auth { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
 .auth-card { width: min(440px, 100%); padding: 34px 30px; display: grid; gap: 18px; }
-.auth-card .brand { padding: 0; }
+.auth-card .brand { padding: 0; justify-content: center; }
+.auth-card { text-align: center; }
+.auth-card .field, .auth-card .error { text-align: left; } /* campos continuam alinhados à esquerda */
 .auth-card h1 { font-size: 1.8rem; }
 .auth-card p { margin: 0; color: var(--ink-soft); }
 .error, .auth-card p.error { color: var(--bad); font-weight: 600; margin: 0; }

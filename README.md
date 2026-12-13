@@ -13,7 +13,7 @@ Projeto da disciplina **Desenvolvimento de Sistemas** (CEUB).
 | Banco de dados | PostgreSQL 17 em container Docker |
 | Autenticação | JWT Bearer · senhas com PBKDF2-HMAC-SHA256 (600 mil iterações, salt por usuário) |
 | Documentação | Swagger / OpenAPI (Swashbuckle) com comentários XML |
-| Testes | xUnit (24 testes) + EF Core InMemory |
+| Testes | xUnit (58 testes: unidade + API ponta a ponta) + EF Core InMemory |
 | Containers | Dockerfile multi-stage + docker-compose |
 
 ## Arquitetura (Clean Architecture)
@@ -78,7 +78,7 @@ O arquivo `requests.http` tem esse fluxo pronto (VS Code com a extensão REST Cl
 
 | Recurso | Endpoints | Permissão |
 |---|---|---|
-| Auth | `POST /api/auth/register`, `POST /api/auth/login` | Público (limitado a 10 req/min) |
+| Auth | `POST /api/auth/register`, `POST /api/auth/login` | Público (limitado a 10 req/min por IP) |
 | Tutores | `GET/POST /api/tutors`, `GET/PUT/DELETE /api/tutors/{id}` | Logado · DELETE só Admin |
 | Pets | `GET/POST /api/pets`, `GET/PUT/DELETE /api/pets/{id}` | Logado · DELETE só Admin |
 | Serviços | `GET/POST /api/services`, `GET/PUT/DELETE /api/services/{id}` | Leitura: logado · escrita: Admin |

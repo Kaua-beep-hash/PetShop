@@ -2,7 +2,7 @@
 
 API REST para gestão de um pet shop: **tutores, pets, catálogo de serviços e agendamentos**, com autenticação JWT, CRUD completo, Swagger, testes automatizados e banco PostgreSQL em container Docker.
 
-Projeto da disciplina **Desenvolvimento de Sistemas** (CEUB).
+Projeto da disciplina **Desenvolvimento de Sistemas** (CEUB), em dupla: **Gabriel Moreira Souto Mayor** e **Kauã Oliveira Marques**. Professor: Daniel Lim Apo.
 
 ## Tecnologias
 

@@ -1,6 +1,6 @@
 CEUB – Centro Universitário de Brasília
 
-<span class="mark">\[Nome do curso\]</span> · Disciplina: Desenvolvimento de Sistemas · Projeto Final
+Disciplina: Desenvolvimento de Sistemas · Projeto Final
 
 **DOCUMENTO DE ESPECIFICAÇÃO DE REQUISITOS DE SOFTWARE (ERS)**
 
@@ -10,9 +10,9 @@ CEUB – Centro Universitário de Brasília
 
 Sistema de pet shop e agendamento de serviços
 
-**Integrantes:** <span class="mark">\[Aluno 1\]</span> · <span class="mark">\[Aluno 2, se for em dupla\]</span>
+**Integrantes:** Gabriel Moreira Souto Mayor · Kauã Oliveira Marques
 
-**Professor:** <span class="mark">\[Nome do professor\]</span>
+**Professor:** Daniel Lim Apo
 
 **Versão:** 1.0
 
@@ -38,7 +38,7 @@ Brasília, dezembro de 2026
 
 | **Versão** | **Data**      | **Descrição**               | **Autor**       |
 |------------|---------------|-----------------------------|-----------------|
-| 1.0        | Dezembro/2026 | Versão inicial do documento | \[Integrantes\] |
+| 1.0        | Dezembro/2026 | Versão inicial do documento | Gabriel Moreira Souto Mayor e Kauã Oliveira Marques |
 
 # 1. Introdução
 

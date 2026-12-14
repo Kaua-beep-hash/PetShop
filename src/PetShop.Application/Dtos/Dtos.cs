@@ -75,7 +75,7 @@ public sealed record ServiceItemRequest
     [StringLength(300)]
     public string? Description { get; init; }
 
-    [Range(typeof(decimal), "0.01", "100000")]
+    [Range(typeof(decimal), "0.01", "100000", ParseLimitsInInvariantCulture = true)]
     public decimal Price { get; init; }
 
     [Range(5, 480)]
